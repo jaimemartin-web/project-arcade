@@ -8,7 +8,7 @@ const CUBE = 2;
 const FRAME = 4;
 const CLAW = 16;
 const clamp = THREE.MathUtils.clamp;
-const palette = [0xb69ce9, 0x9fd7f4, 0xedabc5, 0xfbf1df, 0xacb9f1, 0xffc7a7, 0xe5d2f8];
+const palette = [0xeee9dd, 0x8b9cad, 0xeee9dd, 0x8b9cad, 0xeee9dd, 0xeee9dd, 0x8b9cad, 0xeee9dd, 0x8b9cad, 0x2755d9];
 const designs = {
   cargo: {shell:"#fda268", face:"#ffd088", mark:"#a63a37", ink:"#44233e", pattern:"arrows"},
   backoffice: {shell:"#61c5cf", face:"#b5f1d9", mark:"#247483", ink:"#153747", pattern:"dots"},
@@ -75,31 +75,27 @@ function backdropTexture() {
   canvas.height=1024;
   const ctx=canvas.getContext("2d");
   const fluid=ctx.createLinearGradient(60,100,1490,920);
-  fluid.addColorStop(0,"#b5a3e9");
-  fluid.addColorStop(.43,"#eee4ff");
-  fluid.addColorStop(.7,"#ebd5f6");
-  fluid.addColorStop(1,"#ccace4");
+  fluid.addColorStop(0,"#d8e0e8");
+  fluid.addColorStop(.40,"#f4f7fb");
+  fluid.addColorStop(.69,"#e6edf3");
+  fluid.addColorStop(1,"#c5d1de");
   ctx.fillStyle=fluid;
   ctx.fillRect(0,0,1536,1024);
-  for (const [x,y,r,color] of [[1130,230,620,"#ffc4d9"],[190,710,570,"#9fd9f5"],[710,260,490,"#fff8fa"]]) {
+  for (const [x,y,r,color] of [[1175,265,700,"#c7dcf5"],[245,775,525,"#b4c6d9"],[535,245,610,"#f4f7fb"]]) {
     const glow=ctx.createRadialGradient(x,y,0,x,y,r);
     glow.addColorStop(0,color);
     glow.addColorStop(1,color+"00");
     ctx.fillStyle=glow;
     ctx.fillRect(0,0,1536,1024);
   }
-  for (let y=0;y<1024;y+=13) for (let x=0;x<1536;x+=13) {
-    ctx.globalAlpha=.15*(.36+.64*Math.abs(x/768-1));
-    ctx.fillStyle="#65459d";
-    ctx.beginPath();
-    ctx.arc(x,y,1.35,0,Math.PI*2);
-    ctx.fill();
-  }
-  ctx.globalAlpha=1;
   const rng=random(214);
-  for(let i=0;i<78000;i++) {
-    ctx.fillStyle=rng()>.50?"#fff7f60e":"#4827780b";
-    ctx.fillRect(rng()*1536,rng()*1024,1.6,1.6);
+  for(let row=0;row<1024;row++) {
+    ctx.fillStyle=rng()>.48?"#ffffff15":"#5066800d";
+    ctx.fillRect(0,row,1536,1);
+    for(let stroke=0;stroke<17;stroke++) {
+      ctx.fillStyle=rng()>.5?"#faffff16":"#4a5b6c0c";
+      ctx.fillRect(rng()*1536,row,20+rng()*175,1);
+    }
   }
   const map=new THREE.CanvasTexture(canvas);
   map.colorSpace=THREE.SRGBColorSpace;
@@ -238,9 +234,9 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
   const reflection = lightbox(renderer);
   scene.environment = reflection.texture;
   scene.environmentIntensity = .68;
-  scene.add(new THREE.HemisphereLight(0xffecff, 0x9fa7ee, 1.18));
+  scene.add(new THREE.HemisphereLight(0xf6f9ff, 0xa7b4c5, 1.18));
 
-  const key = new THREE.DirectionalLight(0xffefd9, 1.35);
+  const key = new THREE.DirectionalLight(0xfff9ed, 1.35);
   key.position.set(-5, 8.5, 7);
   key.target.position.set(0, 1, -.2);
   key.castShadow = true;
@@ -251,10 +247,10 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
   key.shadow.normalBias = .018;
   key.shadow.intensity=.53;
   scene.add(key, key.target);
-  const rim = new THREE.DirectionalLight(0xcaccff, .87);
+  const rim = new THREE.DirectionalLight(0xdce9ff, .87);
   rim.position.set(5, 4, -2);
   scene.add(rim);
-  const fill = new THREE.DirectionalLight(0xffc8e2, .49);
+  const fill = new THREE.DirectionalLight(0xe6eeff, .49);
   fill.position.set(5, 3, 6);
   scene.add(fill);
 

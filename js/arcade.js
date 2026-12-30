@@ -323,7 +323,7 @@ if (document.fullscreenEnabled) {
   });
 }
 
-const ballTones = ["#b69ce4", "#91cde2", "#edabb9", "#faf0de", "#9cb3ed", "#f8caad"];
+const ballTones = ["#eee9dd", "#8b9cad", "#eee9dd", "#8b9cad", "#eee9dd", "#eee9dd", "#8b9cad", "#eee9dd", "#8b9cad", "#2755d9"];
 let ballSeed = 139;
 function variation() {
   ballSeed = (ballSeed * 16807) % 2147483647;
@@ -364,7 +364,7 @@ chamber.setAttribute("aria-label", "Claw aiming area");
 renderAim();
 
 if (!motion.matches) {
-  import("./cabinet-3d.mjs?v=prize-room").then(({createCabinet}) => createCabinet(chamber, prizes, {
+  import("./cabinet-3d.mjs?v=cobalt").then(({createCabinet}) => createCabinet(chamber, prizes, {
     lost() {
       simulation = undefined;
       arriving = false;
