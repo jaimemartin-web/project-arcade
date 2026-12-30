@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1a2921">
+  <meta name="description" content="Jaime Martin’s interactive UX/UI portfolio. Pick up a project in the arcade.">
+  <meta property="og:title" content="Project Arcade — Jaime Martin">
+  <meta property="og:description" content="Explore projects and the designer profile inside a playable claw machine.">
+  <meta property="og:url" content="https://jaimemartin-web.github.io/project-arcade/">
+  <title>Project Arcade — Jaime Martin</title>
+  <link href="media/favicon.svg" rel="icon" type="image/svg+xml">
+  <link rel="stylesheet" href="css/arcade.css?v=physics">
+  <script src="js/arcade.js?v=physics" defer></script>
+</head>
+<body>
+  <a href="#machine" class="skip">Skip to the machine</a>
+  <main>
+    <section class="cabinet" id="machine" aria-labelledby="arcade-title">
+      <header class="topbar">
+        <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">JM</span>Jaime Martin</a>
+        <h1 id="arcade-title">Project Arcade</h1>
+        <nav aria-label="Main navigation"><a href="#about" class="profile-shortcut">About</a><button class="fullscreen" type="button" aria-label="Enter fullscreen" title="Enter fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button></nav>
+      </header>
+      <div class="chamber" aria-describedby="aim-instructions">
+          <div class="scenery" aria-hidden="true">
+            <div class="left-wall"></div><div class="right-wall"></div><div class="floor"></div>
+            <div class="back-grid"></div><div class="light"></div>
+          </div>
+          <div class="aim-marker" aria-hidden="true"></div>
+          <div class="claw" aria-hidden="true">
+            <div class="wire"><div class="gripper"><div class="motor"></div><div class="jaw left"></div><div class="jaw right"></div><div class="jaw rear"></div></div></div>
+          </div>
+          <div class="ball-bed" aria-hidden="true"></div>
+          <div class="prizes">
+            <a class="prize cargo" id="cargo" href="project__e-cargo.html" data-title="E-Cargo" aria-label="Open E-Cargo case study">
+              <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
+                <span class="cube-front"><img class="cube-logo" src="media/e-cargo-logo.png" width="142" height="37" alt="E-Cargo"></span>
+              </span>
+            </a>
+            <a class="prize backoffice" id="backoffice" href="project__backoffice.html" data-title="Backoffice 4.0" aria-label="Open Backoffice 4.0 case study">
+              <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
+                <span class="cube-front"><img class="cube-logo" src="media/gasdata-logo.png" width="90" height="36" alt="Gasdata"><strong>Backoffice 4.0</strong></span>
+              </span>
+            </a>
+            <a class="prize uninorte" id="uninorte" href="project__uninorte-pages.html" data-title="Uninorte Programs" aria-label="Open Uninorte Programs case study">
+              <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
+                <span class="cube-front"><img class="cube-logo" src="media/uninorte-logo.png" width="80" height="24" alt="Universidad del Norte"><strong>Uninorte Programs</strong></span>
+              </span>
+            </a>
+            <a class="prize profile" id="profile" href="#about" data-title="About me" aria-label="Open About me">
+              <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
+                <span class="cube-front"><strong>About<br>me</strong></span>
+              </span>
+            </a>
+          </div>
+          <div class="foreground-balls" aria-hidden="true"></div>
+          <div class="glass" aria-hidden="true"></div>
+        </div>
+        <div class="control-deck" hidden>
+          <div class="readout"><small id="aim-instructions">Move or drag to aim · Space to grab</small><strong>Find a cube</strong></div>
+          <div class="arrows" role="group" aria-label="Move the claw">
+            <button type="button" data-axis="x" data-step="-1" aria-label="Move left">←</button>
+            <button type="button" data-axis="y" data-step="-1" aria-label="Move back">↑</button>
+            <button type="button" data-axis="y" data-step="1" aria-label="Move forward">↓</button>
+            <button type="button" data-axis="x" data-step="1" aria-label="Move right">→</button>
+          </div>
+          <button type="button" class="grab"><span class="grab-lamp" aria-hidden="true"></span>Grab <span aria-hidden="true">↗</span></button>
+        </div>
+        <p class="sr-only" role="status" id="machine-status"></p>
+    </section>
+    <dialog class="profile-dialog" id="about" aria-labelledby="about-title">
+      <div class="profile-content">
+      <a class="profile-close" href="#machine" autofocus>Back to the machine <span aria-hidden="true">×</span></a>
+      <div class="about-intro">
+        <h2 id="about-title">Jaime Martin</h2>
+        <p class="profile-role">UX/UI designer with frontend skills</p>
+        <p>I’m curious by nature. That curiosity led me to UX/UI design and frontend development, where I can connect ideas, users and technology to build products that work for people.</p>
+        <p>My approach: functionality before ego.</p>
+      </div>
+      <div class="liner-notes">
+        <details open>
+          <summary>Experience</summary>
+          <dl>
+            <div><dt>Web Designer (Contract) <span class="date">2026 — Present</span></dt><dd>The Art Design Project</dd><dd>UX/UI improvements, responsive design, SEO and performance for an e-commerce platform.</dd></div>
+            <div><dt>UX/UI Designer <time>2024</time></dt><dd>Consware</dd><dd>Designed enterprise logistics software, working with developers and stakeholders to simplify workflows.</dd></div>
+            <div><dt>UX/UI Designer <time>2023</time></dt><dd>Universidad del Norte</dd><dd>Redesigned digital experiences and created scalable templates to improve navigation and mobile usability.</dd></div>
+          </dl>
+        </details>
+        <details>
+          <summary>Education</summary>
+          <dl>
+            <div><dt>Master in UX/UI Design and Web Development <time>2026</time></dt><dd>CEI Madrid, Spain</dd></div>
+            <div><dt>Bachelor’s Degree in Graphic Design <span class="date">2020 — 2023</span></dt><dd>Universidad del Norte, Colombia</dd></div>
+            <div><dt>Certification in UX/UI Design <time>2023</time></dt><dd>Coderhouse · Remote</dd></div>
+          </dl>
+        </details>
+        <details>
+          <summary>Skills</summary>
+          <p>Product thinking, interaction design, design systems, frontend development, responsive design, information architecture, usability and accessibility.</p>
+        </details>
+      </div>
+      <footer class="profile-contact" aria-label="Contact">
+        <h3>Let’s get in touch</h3>
+        <div class="contact-links">
+          <a href="mailto:eljaimemm@gmail.com">Email ↗</a>
+          <a href="https://www.linkedin.com/in/jmartinmunoz/">LinkedIn ↗</a>
+          <a href="https://github.com/jaimemartin-web">GitHub ↗</a>
+        </div>
+      </footer>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>
