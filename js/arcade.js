@@ -364,7 +364,7 @@ chamber.setAttribute("aria-label", "Claw aiming area");
 renderAim();
 
 if (!motion.matches) {
-  import("./cabinet-3d.mjs?v=claw").then(({createCabinet}) => createCabinet(chamber, prizes, {
+  import("./cabinet-3d.mjs?v=weight").then(({createCabinet}) => createCabinet(chamber, prizes, {
     lost() {
       simulation = undefined;
       arriving = false;

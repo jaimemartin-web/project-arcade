@@ -11,6 +11,26 @@ const clamp = THREE.MathUtils.clamp;
 const OPEN_JAW = .46;
 const REST_JAW = .24;
 const EMPTY_JAW = -.51;
+const EYELET_HEIGHT = .485;
+const LIFT_LENGTH = 3.42-EYELET_HEIGHT;
+const MAX_TILT = Math.PI/6;
+
+class LoadWire extends CANNON.DistanceConstraint {
+  constructor(trolley,claw,length) {
+    super(trolley,claw,length,200);
+    this.eyelet = new CANNON.Vec3(0,EYELET_HEIGHT,0);
+    this.distanceEquation.maxForce = 0;
+  }
+
+  update() {
+    const {ni,ri,rj} = this.distanceEquation;
+    this.bodyB.quaternion.vmult(this.eyelet,rj);
+    this.bodyB.position.vadd(rj,ni);
+    ni.vsub(this.bodyA.position,ni);
+    ni.normalize();
+    ni.scale(this.distance,ri);
+  }
+}
 const palette = [0xeee9dd, 0x8b9cad, 0xeee9dd, 0x8b9cad, 0xeee9dd, 0xeee9dd, 0x8b9cad, 0xeee9dd, 0x8b9cad, 0x2755d9];
 const designs = {
   cargo: {shell:"#fda268", face:"#ffd088", mark:"#a63a37", ink:"#44233e", pattern:"arrows"},
@@ -341,7 +361,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
   const cable = mesh(new THREE.CylinderGeometry(.018,.018,1,10),metal,scene);
   cable.receiveShadow = false;
   // The power lead keeps the same turns while the winch pays out the load cable.
-  const coilSegments = 168, coilSides = 6;
+  const coilTurns = 30, coilSegments = coilTurns*8, coilSides = 6;
   const coilGeometry = new THREE.BufferGeometry();
   const coilVertices = new THREE.BufferAttribute(new Float32Array((coilSegments+1)*coilSides*3),3);
   const coilNormals = new THREE.BufferAttribute(new Float32Array(coilVertices.array.length),3);
@@ -363,7 +383,6 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
   const leadStart = new THREE.Vector3(), leadEnd = new THREE.Vector3();
   const coilAxis = new THREE.Vector3(), radial = new THREE.Vector3(), tangent = new THREE.Vector3();
   const binormal = new THREE.Vector3();
-  const coilTurns = 21;
   const winding = Array.from({length:coilSegments+1},(_,i) => {
     const theta = i/coilSegments*coilTurns*2*Math.PI;
     return [Math.cos(theta),Math.sin(theta)];
@@ -372,15 +391,15 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     const theta = i/coilSides*2*Math.PI;
     return [Math.cos(theta),Math.sin(theta)];
   });
-  const suspension = new THREE.Quaternion();
   const actuator = new THREE.Vector3(), rodEnd = new THREE.Vector3(), rodDirection = new THREE.Vector3();
   const guideForce = new CANNON.Vec3();
   const guideOrigin = new CANNON.Vec3();
   const upright = new CANNON.Vec3(0,1,0), frontward = new CANNON.Vec3(0,0,1);
   const cubeUp = new CANNON.Vec3(), cubeForward = new CANNON.Vec3();
+  const clawUp = new CANNON.Vec3(), clawForward = new CANNON.Vec3();
+  const neutralYaw = new CANNON.Quaternion();
+  const jawDirection = new CANNON.Vec3(), jawInCube = new CANNON.Vec3();
   const temp = new THREE.Vector3();
-  const ray = new THREE.Raycaster();
-  const plane = new THREE.Plane(beamUp, -1.25);
   const aimWorld = new THREE.Vector3();
   const dummy = new THREE.Object3D();
   const responsive = { compact: null, width: 0, height: 0 };
@@ -493,7 +512,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     roomGroup.add(ballMesh);
     ballBodies = [];
     function addBall(x,y,z,r,mass=.19) {
-      const ball = body(new CANNON.Sphere(r),mass,BALL,BALL|CUBE|CLAW|FRAME,[x,y,z]);
+      const ball = body(new CANNON.Sphere(r),mass,BALL,BALL|CUBE|FRAME|(mass ? CLAW : 0),[x,y,z]);
       ballMesh.setColorAt(ballBodies.length,new THREE.Color(palette[Math.floor(rng()*palette.length)]));
       ballBodies.push({ball,r});
     }
@@ -564,12 +583,19 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     trolley.type = CANNON.Body.KINEMATIC;
     trolley.allowSleep = false;
     clawBody = body(new CANNON.Sphere(.24),1.08,CLAW,BALL,[0,5.45,0]);
-    clawBody.linearDamping = .24;
-    clawBody.angularDamping = .92;
+    for (const jaw of jaws) {
+      jaw.contacts = [[.508,-.71,.085],[.403,-1.10,.083]].map(([x,y,radius]) => {
+        clawBody.addShape(new CANNON.Sphere(radius));
+        return {x,y,offset:clawBody.shapeOffsets.at(-1)};
+      });
+    }
+    positionJawContacts();
+    clawBody.updateBoundingRadius();
+    clawBody.updateMassProperties();
+    clawBody.linearDamping = .20;
+    clawBody.angularDamping = .40;
     clawBody.allowSleep = false;
-    cableJoint = new CANNON.DistanceConstraint(trolley,clawBody,3.35,1e5);
-    // The wire can pull a suspended load but cannot push down on a prize.
-    cableJoint.distanceEquation.maxForce = 0;
+    cableJoint = new LoadWire(trolley,clawBody,3.35-EYELET_HEIGHT);
     world.addConstraint(cableJoint);
     winchSpeed = 0;
     arrival=arriving ? 3.12 : 0;
@@ -598,16 +624,48 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
   }
 
   function updateAim() {
-    ray.setFromCamera({x:pose.x*2-1,y:1-pose.y*2},camera);
-    ray.ray.intersectPlane(plane,aimWorld);
-    aimWorld.x = clamp(aimWorld.x,-halfWidth+.35,halfWidth-.35);
-    aimWorld.z = clamp(aimWorld.z,farZ+.3,nearZ-.35);
+    const depth = clamp((pose.y-.35)/.53,0,1);
+    aimWorld.z = THREE.MathUtils.lerp(farZ+.9,nearZ-1.2,depth);
+    aimWorld.x = clamp(worldX(pose.x,aimWorld.z),-halfWidth+.35,halfWidth-.35);
+  }
+
+  function positionJawContacts() {
+    for (const {contacts,angle,azimuth} of jaws) {
+      const cos = Math.cos(angle), sin = Math.sin(angle);
+      for (const {x,y,offset} of contacts) {
+        const radius = .298+x*cos-y*sin;
+        offset.set(radius*Math.cos(azimuth),-.39+x*sin+y*cos,-radius*Math.sin(azimuth));
+      }
+    }
+    clawBody.aabbNeedsUpdate = true;
+  }
+
+  function stabilizeClaw() {
+    clawBody.quaternion.vmult(upright,clawUp);
+    clawBody.quaternion.vmult(frontward,clawForward);
+    const yaw = Math.atan2(clawForward.x,clawForward.z);
+    const velocity = clawBody.angularVelocity;
+    const tilt = Math.acos(clamp(clawUp.y,-1,1));
+    if (tilt > MAX_TILT) {
+      neutralYaw.setFromEuler(0,yaw,0);
+      clawBody.quaternion.slerp(neutralYaw,1-MAX_TILT/tilt,clawBody.quaternion);
+      clawBody.aabbNeedsUpdate = true;
+      velocity.x *= .6;
+      velocity.z *= .6;
+    }
+    const load = heldCube ? 1 : 1.8;
+    clawBody.torque.x = -load*clawUp.z-.6*velocity.x;
+    clawBody.torque.z = load*clawUp.x-.6*velocity.z;
+    clawBody.torque.y = -2.6*yaw-.85*velocity.y;
+    const maxAngularSpeed = 2.6;
+    const speed = velocity.length();
+    if (speed > maxAngularSpeed) velocity.scale(maxAngularSpeed/speed,velocity);
   }
 
   function grip(cube) {
     const position = cube.cubeBody.position;
     joint = [-1,1].map(side => {
-      const point = new CANNON.Vec3(position.x+side*cube.size*.23,position.y+cube.size*.40,position.z);
+      const point = new CANNON.Vec3(position.x+side*cube.size*.23,position.y+cube.size*.40,position.z+cube.size*.12);
       const hinge = new CANNON.PointToPointConstraint(clawBody,clawBody.pointToLocalFrame(point),
         cube.cubeBody,cube.cubeBody.pointToLocalFrame(point),1500);
       hinge.collideConnected = false;
@@ -619,13 +677,13 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
   }
 
   function gripAngle(cube, azimuth) {
-    const {quaternion,position} = cube.cubeBody;
-    const yaw = Math.atan2(2*(quaternion.w*quaternion.y+quaternion.x*quaternion.z),
-      1-2*(quaternion.y*quaternion.y+quaternion.x*quaternion.x));
-    const relative = azimuth-yaw;
-    const radius = cube.size*.5/Math.max(Math.abs(Math.cos(relative)),Math.abs(Math.sin(relative)));
-    const offset = (position.x-clawBody.position.x)*Math.cos(azimuth) -
-      (position.z-clawBody.position.z)*Math.sin(azimuth);
+    const {position} = cube.cubeBody;
+    jawDirection.set(Math.cos(azimuth),0,-Math.sin(azimuth));
+    clawBody.quaternion.vmult(jawDirection,jawDirection);
+    cube.cubeBody.vectorToLocalFrame(jawDirection,jawInCube);
+    const radius = cube.size*.5/Math.max(Math.abs(jawInCube.x),Math.abs(jawInCube.z),.7);
+    const offset = (position.x-clawBody.position.x)*jawDirection.x +
+      (position.z-clawBody.position.z)*jawDirection.z;
     return clamp(Math.asin(clamp((radius+offset-.255)/1.17,-1,1))-.35,EMPTY_JAW,OPEN_JAW);
   }
 
@@ -633,7 +691,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     const picked = task?.cube;
     let goalX = picked?.cubeBody.position.x ?? aimWorld.x;
     let goalZ = picked?.cubeBody.position.z ?? aimWorld.z;
-    let length = 3.14 + pose.y*.30;
+    let length = 3.14+pose.y*.30-EYELET_HEIGHT;
     let maxSpeed = 5;
     let jawAngle = REST_JAW;
     if (task) {
@@ -647,7 +705,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
       }
       if (stage === "lower") {
         const palm = picked ? picked.cubeBody.position.y+picked.size*.5+.85 : 1.67;
-        length = trolley.position.y-palm;
+        length = trolley.position.y-palm-EYELET_HEIGHT;
         if ((Math.abs(clawBody.position.y-palm) < .13 && Math.abs(clawBody.velocity.y)<.8 &&
              gap < (picked ? picked.size*.44 : .50)) || elapsed > 1.85) {
           task.stage = "close";
@@ -663,8 +721,8 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
       if (stage === "close" || stage === "lift") {
         goalX = task.pickX;
         goalZ = task.pickZ;
-        length = stage === "close" ? task.length : 3.42;
-        maxSpeed = 4.1;
+        length = stage === "close" ? task.length : LIFT_LENGTH;
+        maxSpeed = heldCube ? 3.4 : 4.1;
         jawAngle = EMPTY_JAW;
         if (stage === "close" && elapsed >= .29) {
           if (task.grippable) grip(picked);
@@ -683,13 +741,15 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     } else if (joint) {
       goalX=trolley.position.x;
       goalZ=trolley.position.z;
-      length=3.42;
+      length=LIFT_LENGTH;
       jawAngle=EMPTY_JAW;
     }
     const blend = 1-Math.exp(-dt*11);
     const nextX = clamp(goalX,-halfWidth+.3,halfWidth-.3);
-    trolley.velocity.x = clamp((nextX-trolley.position.x)*8,-13,13);
-    trolley.velocity.z = clamp((goalZ-trolley.position.z)*8,-13,13);
+    const xSpeed = clamp((nextX-trolley.position.x)*7,-10,10);
+    const zSpeed = clamp((goalZ-trolley.position.z)*7,-8,8);
+    trolley.velocity.x += clamp(xSpeed-trolley.velocity.x,-35*dt,35*dt);
+    trolley.velocity.z += clamp(zSpeed-trolley.velocity.z,-30*dt,30*dt);
     // The carriage tracks the cursor while the hanging assembly catches up under tension.
     const centering = task ? 22 : 9;
     const damping = task ? 8.5 : 4.2;
@@ -698,6 +758,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
       centering*(trolley.position.z-clawBody.position.z)-damping*clawBody.velocity.z
     );
     clawBody.applyForce(guideForce,guideOrigin);
+    stabilizeClaw();
     for (const cube of cubes) {
       if (cube === heldCube) continue;
       const {cubeBody, anchorX, anchorZ, angle} = cube;
@@ -724,7 +785,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
       toyBody.applyForce(guideForce,guideOrigin);
     }
     const remaining = length-cableJoint.distance;
-    const acceleration = 12.5;
+    const acceleration = heldCube ? 8.5 : 12.5;
     const speed = Math.sign(remaining)*Math.min(maxSpeed,Math.sqrt(2*acceleration*Math.abs(remaining)));
     winchSpeed += clamp(speed-winchSpeed,-acceleration*dt,acceleration*dt);
     const payout = winchSpeed*dt;
@@ -742,6 +803,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
       jaw.knuckle.rotation.z = jaw.angle;
       openness += jaw.angle/jaws.length;
     }
+    positionJawContacts();
     slider.position.y = -.30+openness*.21;
     for (const {link,angle} of jaws) {
       actuator.set(.092,slider.position.y-.125+.39,0);
@@ -779,11 +841,9 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
 
   function drawSuspension() {
     rig.position.copy(clawBody.position);
-    start.copy(trolley.position);
-    cableDirection.subVectors(start,rig.position).normalize();
-    suspension.setFromUnitVectors(beamUp,cableDirection);
-    rig.quaternion.copy(clawBody.quaternion).premultiply(suspension);
-    end.set(0,.485,0).applyQuaternion(rig.quaternion).add(rig.position);
+    rig.quaternion.copy(clawBody.quaternion);
+    end.set(0,EYELET_HEIGHT,0).applyQuaternion(rig.quaternion).add(rig.position);
+    start.set(trolley.position.x,12.4,trolley.position.z);
     setRod(cable,end,start,cableDirection);
 
     leadStart.copy(start);
