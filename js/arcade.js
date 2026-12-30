@@ -9,6 +9,11 @@ const hint = cabinet.querySelector("#aim-instructions");
 const status = cabinet.querySelector("#machine-status");
 const profileDialog = document.querySelector(".profile-dialog");
 const contactDialog = document.querySelector(".contact-dialog");
+const gothamDialog = document.querySelector("#gotham");
+const panels = [profileDialog,contactDialog,gothamDialog];
+const entry = document.querySelector(".entry");
+const enter = entry.querySelector(".entry-button");
+const entryStatus = entry.querySelector(".entry-status");
 const profileShortcut = cabinet.querySelector(".profile-shortcut");
 const profilePrize = chamber.querySelector(".prize.profile");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -21,6 +26,8 @@ let pointer = null;
 let frame = 0;
 let simulation;
 let arriving = false;
+let preparedScene;
+cabinet.inert = true;
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -110,6 +117,10 @@ function openPrize(prize) {
     openPanel(profileDialog, prize);
     return;
   }
+  if (prize.id === "gotham-prize") {
+    openPanel(gothamDialog,prize);
+    return;
+  }
   location.assign(prize.href);
 }
 
@@ -120,7 +131,7 @@ document.querySelectorAll(".profile-shortcut, .contact-shortcut").forEach(link =
     openPanel(link.hash === "#contact" ? contactDialog : profileDialog, link);
   });
 });
-[profileDialog, contactDialog].forEach(panel => {
+panels.forEach(panel => {
   panel.querySelector(".profile-close").addEventListener("click", event => {
     if (!panel.open) return;
     event.preventDefault();
@@ -264,7 +275,7 @@ cabinet.addEventListener("keydown", event => {
   }
 });
 document.addEventListener("keydown", event => {
-  if (profileDialog.open || contactDialog.open) return;
+  if (panels.some(panel => panel.open) || !entry.hidden) return;
   if (event.target === document.body && cabinet.getBoundingClientRect().top >= -2) {
     const direction = keys[event.key];
     if (direction || event.code === "Space") {
@@ -298,11 +309,16 @@ function restoreAim() {
   if (prize) aimAt(prize);
   else renderAim();
 }
+function openLinkedPanel() {
+  const panel = panels.find(item => location.hash === "#" + item.id);
+  if (!panel?.showModal) return;
+  const trigger = cabinet.querySelector('a[href="#' + panel.id + '"]');
+  openPanel(panel,trigger);
+}
 window.addEventListener("pageshow", () => {
   reset();
   restoreAim();
-  if (location.hash === "#about" && profileDialog.showModal) openPanel(profileDialog, profileShortcut);
-  if (location.hash === "#contact" && contactDialog.showModal) openPanel(contactDialog, cabinet.querySelector(".contact-shortcut"));
+  if (entry.hidden) openLinkedPanel();
 });
 
 const ballTones = ["#d9d6cf","#778795","#c6c8c6","#96a0a4","#dedbd1","#a9afaf","#83919b","#c3c0b6","#d0d3d3","#385c8a"];
@@ -345,9 +361,44 @@ chamber.setAttribute("role", "group");
 chamber.setAttribute("aria-label", "Claw aiming area");
 renderAim();
 
-if (!motion.matches) {
-  import("./cabinet-3d.mjs?v=finish").then(({createCabinet}) => createCabinet(chamber, prizes, {
+let loadTimeout;
+function ready(scene) {
+  if (!enter.disabled) {
+    scene?.dispose();
+    return;
+  }
+  clearTimeout(loadTimeout);
+  preparedScene = scene;
+  enter.disabled = false;
+  entryStatus.textContent = "";
+  if (location.hash) enter.click();
+}
+
+enter.addEventListener("click",() => {
+  if (entry.hidden) return;
+  simulation = preparedScene;
+  if (simulation) {
+    arriving = true;
+    cabinet.setAttribute("data-rendered","");
+    cabinet.setAttribute("data-arriving","");
+    renderAim();
+    simulation.start();
+  }
+  cabinet.inert = false;
+  entry.hidden = true;
+  document.documentElement.classList.remove("has-entry");
+  chamber.focus({preventScroll:true});
+  openLinkedPanel();
+});
+
+if (motion.matches) {
+  ready();
+} else {
+  loadTimeout = setTimeout(() => ready(),20000);
+  import("./cabinet-3d.mjs?v=entry").then(({createCabinet}) => createCabinet(chamber, prizes, {
     lost() {
+      preparedScene = undefined;
+      ready();
       simulation = undefined;
       arriving = false;
       cabinet.removeAttribute("data-rendered");
@@ -360,12 +411,6 @@ if (!motion.matches) {
       cabinet.removeAttribute("data-arriving");
       restoreAim();
     },
-  })).then(scene => {
-    simulation = scene;
-    arriving = true;
-    cabinet.setAttribute("data-rendered", "");
-    cabinet.setAttribute("data-arriving", "");
-    renderAim();
-  }).catch(() => { /* The CSS cabinet remains fully playable. */ });
+  })).then(ready).catch(() => ready());
 }
 

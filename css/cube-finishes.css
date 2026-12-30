@@ -1,0 +1,17 @@
+@font-face{font-family:Geist;src:url("../media/fonts/geist.ttf") format("truetype");font-weight:400 800;font-display:swap}
+@font-face{font-family:Bricolage;src:url("../media/fonts/bricolage.ttf") format("truetype");font-weight:800;font-display:swap}
+:root{background:#e9edf1;color:#192d46;font:400 1rem/1.45 Geist,system-ui,sans-serif}
+*{box-sizing:border-box}
+body,h1,h2,p,ol{margin:0}
+main{max-width:1550px;margin:auto;padding:32px clamp(16px,4vw,64px) 48px}
+header a{color:inherit;font-size:.88rem;font-weight:700;text-underline-offset:4px}
+h1{margin-top:20px;font:800 clamp(2.6rem,7vw,5rem)/.98 Bricolage,Geist,sans-serif;letter-spacing:-.05em}
+header p{margin-top:10px;color:#445568}
+.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:12px;padding:0;margin-top:26px;list-style:none}
+.sample{overflow:hidden;border:1px solid #bbc8d5;border-radius:7px;background:#f7f9fa}
+.sample img{display:block;width:100%;height:auto;aspect-ratio:1.2;background:#e4e7e9}
+.caption{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;padding:11px 10px 13px}
+.caption span{font-variant-numeric:tabular-nums;color:#5a6b7d;font-size:.78rem;padding-top:2px}
+.caption h2{font-size:.96rem;line-height:1.25}
+.caption p{grid-column:2;color:#445568;font-size:.8rem;line-height:1.3}
+@media(min-width:1040px){.samples{grid-template-columns:repeat(5,minmax(0,1fr))}}

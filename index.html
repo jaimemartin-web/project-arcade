@@ -10,12 +10,21 @@
   <meta property="og:url" content="https://jaimemartin-web.github.io/project-arcade/">
   <title>Project Arcade — Jaime Martin</title>
   <link href="media/favicon.svg" rel="icon" type="image/svg+xml">
-  <link rel="stylesheet" href="css/arcade.css?v=finish">
-  <script src="js/arcade.js?v=finish" defer></script>
+  <link rel="stylesheet" href="css/arcade.css?v=entry">
+  <script>document.documentElement.classList.add("has-entry")</script>
+  <script src="js/arcade.js?v=entry" defer onerror="document.documentElement.classList.remove('has-entry')"></script>
 </head>
 <body>
   <a href="#machine" class="skip">Skip to the machine</a>
   <main>
+    <section class="entry" aria-labelledby="entry-title">
+      <div class="entry-content">
+        <p>Jaime Martin</p>
+        <h2 id="entry-title">Welcome to my portfolio</h2>
+        <button class="entry-button" type="button" disabled>Enter the arcade <span aria-hidden="true">↘</span></button>
+        <p class="entry-status" role="status">Preparing the machine…</p>
+      </div>
+    </section>
     <section class="cabinet" id="machine" aria-labelledby="arcade-title">
       <header class="topbar">
         <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">JM</span>Jaime Martin</a>
@@ -45,6 +54,11 @@
             <a class="prize uninorte" id="uninorte" href="project__uninorte-pages.html" data-title="Uninorte Programs" aria-label="Open Uninorte Programs case study">
               <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
                 <span class="cube-front"><img class="cube-logo" src="media/uninorte-ink.png" width="80" height="24" alt="Universidad del Norte"><strong>Uninorte Programs</strong></span>
+              </span>
+            </a>
+            <a class="prize gotham" id="gotham-prize" href="#gotham" data-title="Gotham Club" aria-label="Open Gotham Club preview">
+              <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
+                <span class="cube-front"><span class="cube-monogram" aria-hidden="true">GC</span><strong>Gotham Club</strong></span>
               </span>
             </a>
             <a class="prize profile" id="profile" href="#about" data-title="About me" aria-label="Open About me">
@@ -104,6 +118,13 @@
           <a href="https://www.linkedin.com/in/jmartinmunoz/">LinkedIn ↗</a>
           <a href="https://github.com/jaimemartin-web">GitHub ↗</a>
         </div>
+      </div>
+    </dialog>
+    <dialog class="profile-dialog contact-dialog" id="gotham" aria-labelledby="gotham-title">
+      <div class="profile-content">
+        <a class="profile-close" href="#machine" autofocus>Back to the machine <span aria-hidden="true">×</span></a>
+        <h2 id="gotham-title">Gotham Club</h2>
+        <p>The case study is coming soon.</p>
       </div>
     </dialog>
   </main>
