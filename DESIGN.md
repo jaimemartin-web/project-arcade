@@ -1,9 +1,7 @@
 # Project Arcade
 
-The home is a single-screen view from inside a claw machine. Four colour-coded cubes contain three case studies and About me. The profile opens within the machine and includes the contact links.
+The home fills the viewport with a nearly level view into the prize bed. Four cubes link to the three projects and About me. The header opens the profile or contact dialog. Aim with the pointer, drag on touch, or use the keyboard arrows. Click, tap a cube, or press Space to grab.
 
-Three.js renders the cabinet with a shadow-casting spotlight, reflected environment light, rounded plastic cubes, brushed steel and generated surface textures. Cannon-es resolves gravity, friction and collisions for the cubes and balls. The claw hangs from a distance constraint and couples to a caught cube through two point-to-point constraints. The guide applies force to move the claw with damping. The rendering loop sleeps while the cabinet is idle or the document is hidden.
+Three.js renders layered pastel colour, ample soft fill and a reflective claw. Each cube has its own motif and colour. A duck and a plush bunny sit among the balls. The floor and retaining walls exist only as collision bodies. A fixed packing of spheres supports the cubes and toys, and the upper balls, cubes and toys fall into place on entry. Cannon-es resolves gravity, contact and the claw's rope and grip constraints.
 
-The CSS cabinet and its direct project links support devices without WebGL. Visitors who prefer reduced motion use this version and enter the selected case directly. Pointer, touch, keyboard and onscreen controls all use the same aiming area.
-
-The logos are cropped from the existing case-study artwork. E-Cargo comes from e-cargo__04.jpg, Gasdata from backoffice__02.jpg, and Universidad del Norte from uninorte__banner.jpg. Three.js and Cannon-es are bundled locally with their MIT licences under js/vendor. Serve the directory over HTTP to run the WebGL version.
+The CSS fallback keeps the same navigation for devices without WebGL. Reduced-motion visitors use this fallback and go directly to the selected project. The font licences are in media/fonts. The three marks come from e-cargo__04.jpg, backoffice__02.jpg and uninorte__banner.jpg. Three.js and Cannon-es are bundled locally with their MIT licences.

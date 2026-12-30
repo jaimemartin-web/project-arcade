@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#1a2921">
+  <meta name="theme-color" content="#ded8fc">
   <meta name="description" content="Jaime Martin’s interactive UX/UI portfolio. Pick up a project in the arcade.">
   <meta property="og:title" content="Project Arcade — Jaime Martin">
   <meta property="og:description" content="Explore projects and the designer profile inside a playable claw machine.">
   <meta property="og:url" content="https://jaimemartin-web.github.io/project-arcade/">
   <title>Project Arcade — Jaime Martin</title>
   <link href="media/favicon.svg" rel="icon" type="image/svg+xml">
-  <link rel="stylesheet" href="css/arcade.css?v=physics">
-  <script src="js/arcade.js?v=physics" defer></script>
+  <link rel="stylesheet" href="css/arcade.css?v=prize-room">
+  <script src="js/arcade.js?v=prize-room" defer></script>
 </head>
 <body>
   <a href="#machine" class="skip">Skip to the machine</a>
@@ -20,12 +20,11 @@
       <header class="topbar">
         <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">JM</span>Jaime Martin</a>
         <h1 id="arcade-title">Project Arcade</h1>
-        <nav aria-label="Main navigation"><a href="#about" class="profile-shortcut">About</a><button class="fullscreen" type="button" aria-label="Enter fullscreen" title="Enter fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button></nav>
+        <nav aria-label="Main navigation"><a href="#about" class="profile-shortcut">About</a><a href="#contact" class="contact-shortcut">Contact <span aria-hidden="true">↗</span></a><button class="fullscreen" type="button" aria-label="Enter fullscreen" title="Enter fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button></nav>
       </header>
       <div class="chamber" aria-describedby="aim-instructions">
           <div class="scenery" aria-hidden="true">
-            <div class="left-wall"></div><div class="right-wall"></div><div class="floor"></div>
-            <div class="back-grid"></div><div class="light"></div>
+            <div class="back-grid"></div>
           </div>
           <div class="aim-marker" aria-hidden="true"></div>
           <div class="claw" aria-hidden="true">
@@ -57,15 +56,8 @@
           <div class="foreground-balls" aria-hidden="true"></div>
           <div class="glass" aria-hidden="true"></div>
         </div>
-        <div class="control-deck" hidden>
-          <div class="readout"><small id="aim-instructions">Move or drag to aim · Space to grab</small><strong>Find a cube</strong></div>
-          <div class="arrows" role="group" aria-label="Move the claw">
-            <button type="button" data-axis="x" data-step="-1" aria-label="Move left">←</button>
-            <button type="button" data-axis="y" data-step="-1" aria-label="Move back">↑</button>
-            <button type="button" data-axis="y" data-step="1" aria-label="Move forward">↓</button>
-            <button type="button" data-axis="x" data-step="1" aria-label="Move right">→</button>
-          </div>
-          <button type="button" class="grab"><span class="grab-lamp" aria-hidden="true"></span>Grab <span aria-hidden="true">↗</span></button>
+        <div class="arcade-readout" hidden>
+          <div class="readout"><small id="aim-instructions">Move to aim · Click or press Space to grab</small><strong>Find a cube</strong></div>
         </div>
         <p class="sr-only" role="status" id="machine-status"></p>
     </section>
@@ -100,14 +92,18 @@
           <p>Product thinking, interaction design, design systems, frontend development, responsive design, information architecture, usability and accessibility.</p>
         </details>
       </div>
-      <footer class="profile-contact" aria-label="Contact">
-        <h3>Let’s get in touch</h3>
+      <footer class="profile-contact"><a class="contact-shortcut" href="#contact">Let’s get in touch <span aria-hidden="true">↗</span></a></footer>
+      </div>
+    </dialog>
+    <dialog class="profile-dialog contact-dialog" id="contact" aria-labelledby="contact-title">
+      <div class="profile-content">
+        <a class="profile-close" href="#machine" autofocus>Close <span aria-hidden="true">×</span></a>
+        <h2 id="contact-title">Let’s get in touch.</h2>
         <div class="contact-links">
           <a href="mailto:eljaimemm@gmail.com">Email ↗</a>
           <a href="https://www.linkedin.com/in/jmartinmunoz/">LinkedIn ↗</a>
           <a href="https://github.com/jaimemartin-web">GitHub ↗</a>
         </div>
-      </footer>
       </div>
     </dialog>
   </main>

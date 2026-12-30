@@ -3,13 +3,13 @@ const chamber = cabinet.querySelector(".chamber");
 const wire = cabinet.querySelector(".wire");
 const jaw = cabinet.querySelector(".jaw.left");
 const prizes = [...cabinet.querySelectorAll(".prize")];
-const controls = cabinet.querySelector(".control-deck");
-const moveButtons = [...controls.querySelectorAll("[data-axis]")];
+const instructions = cabinet.querySelector(".arcade-readout");
 const readout = cabinet.querySelector(".readout strong");
 const hint = cabinet.querySelector("#aim-instructions");
 const status = cabinet.querySelector("#machine-status");
 const fullscreen = cabinet.querySelector(".fullscreen");
 const profileDialog = document.querySelector(".profile-dialog");
+const contactDialog = document.querySelector(".contact-dialog");
 const profileShortcut = cabinet.querySelector(".profile-shortcut");
 const profilePrize = chamber.querySelector(".prize.profile");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -21,6 +21,7 @@ let cycle;
 let pointer = null;
 let frame = 0;
 let simulation;
+let arriving = false;
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -31,10 +32,16 @@ function renderAim(announce = false) {
   const x = bounds.left + bounds.width * position.x;
   const y = bounds.top + bounds.height * position.y;
   const previous = target;
-  target = prizes.findLast(prize => {
+  let closest = Infinity;
+  target = null;
+  for (const prize of prizes) {
     const card = (simulation ? prize : prize.querySelector(".cube-front")).getBoundingClientRect();
-    return x >= card.left - 4 && x <= card.right + 4 && y >= card.top - 5 && y <= card.bottom + 5;
-  }) ?? null;
+    if (x < card.left-4 || x > card.right+4 || y < card.top-5 || y > card.bottom+5) continue;
+    const distance = Math.hypot((x-card.left)/card.width-.5,(y-card.top)/card.height-.5);
+    if (distance >= closest) continue;
+    closest = distance;
+    target = prize;
+  }
 
   cabinet.style.setProperty("--claw-x", position.x * 100 + "%");
   cabinet.style.setProperty("--aim-y", position.y * 100 + "%");
@@ -42,7 +49,7 @@ function renderAim(announce = false) {
   cabinet.toggleAttribute("data-target", Boolean(target));
   prizes.forEach(prize => prize.toggleAttribute("data-selected", prize === target));
   simulation?.aim(position, target?.id);
-  readout.textContent = target?.dataset.title ?? "Find a cube";
+  readout.textContent = arriving ? "Prizes incoming…" : target?.dataset.title ?? "Find a cube";
   if (announce && previous !== target) {
     status.textContent = target ? "Aiming at " + target.dataset.title : "No cube in reach";
   }
@@ -81,49 +88,56 @@ function reset() {
     prize.removeAttribute("data-lifted");
     prize.style.removeProperty("--lift");
   });
-  controls.querySelectorAll("button").forEach(button => { button.disabled = false; });
   status.textContent = "";
 }
 
-function openProfile(trigger) {
-  if (!profileDialog.showModal) {
-    location.hash = "about";
+function openPanel(panel, trigger) {
+  if (!panel.showModal) {
+    location.hash = panel.id;
     return;
   }
+  if (panel.open) return;
   reset();
   renderAim();
-  profileDialog.showModal();
-  profileDialog.addEventListener("close", () => {
-    if (location.hash === "#about") history.replaceState(null, "", "#machine");
+  panel.showModal();
+  panel.addEventListener("close", () => {
+    if (location.hash === "#" + panel.id) history.replaceState(null, "", "#machine");
     trigger.focus({preventScroll:true});
   }, {once:true});
 }
 
 function openPrize(prize) {
   if (prize === profilePrize) {
-    openProfile(prize);
+    openPanel(profileDialog, prize);
     return;
   }
   location.assign(prize.href);
 }
 
-profileShortcut.addEventListener("click", event => {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  openProfile(profileShortcut);
+document.querySelectorAll(".profile-shortcut, .contact-shortcut").forEach(link => {
+  link.addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openPanel(link.hash === "#contact" ? contactDialog : profileDialog, link);
+  });
 });
-profileDialog.querySelector(".profile-close").addEventListener("click", event => {
-  if (!profileDialog.open) return;
-  event.preventDefault();
-  profileDialog.close();
+[profileDialog, contactDialog].forEach(panel => {
+  panel.querySelector(".profile-close").addEventListener("click", event => {
+    if (!panel.open) return;
+    event.preventDefault();
+    panel.close();
+  });
 });
 function wait(milliseconds, token) {
   return new Promise(resolve => setTimeout(() => resolve(cycle === token), milliseconds));
 }
 
-async function grab() {
+async function grab(prize = target) {
   if (cycle) return;
-  const prize = target;
+  if (arriving) {
+    status.textContent = "Wait for the prizes to land.";
+    return;
+  }
   if (motion.matches && prize) {
     openPrize(prize);
     return;
@@ -132,7 +146,6 @@ async function grab() {
   if (simulation && !motion.matches) {
     const token = Symbol();
     cycle = token;
-    controls.querySelectorAll("button").forEach(button => { button.disabled = true; });
     readout.textContent = prize ? "Grabbing " + prize.dataset.title : "Claw descending";
     const caught = await simulation.pick(prize?.id, phase => { cabinet.dataset.phase = phase; });
     if (cycle !== token) return;
@@ -149,7 +162,6 @@ async function grab() {
   if (!motion.matches) {
     const token = Symbol();
     cycle = token;
-    controls.querySelectorAll("button").forEach(button => { button.disabled = true; });
     const baseLength = wire.offsetHeight;
     if (!(await wait(150, token))) return;
     const bounds = chamber.getBoundingClientRect();
@@ -184,7 +196,10 @@ async function grab() {
 }
 
 chamber.addEventListener("pointermove", event => {
-  if (event.pointerType !== "mouse" && pointer !== event.pointerId) return;
+  if (event.pointerType !== "mouse" && pointer?.id !== event.pointerId) return;
+  if (pointer?.id === event.pointerId && Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y) >= 12) {
+    pointer.dragged = true;
+  }
   if (frame) cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => {
     frame = 0;
@@ -196,13 +211,22 @@ chamber.addEventListener("pointerdown", event => {
   aimPointer(event);
   chamber.focus({preventScroll:true});
   if (event.pointerType !== "mouse") {
-    pointer = event.pointerId;
-    chamber.setPointerCapture(pointer);
+    pointer = {id:event.pointerId,x:event.clientX,y:event.clientY};
+    chamber.setPointerCapture(event.pointerId);
   }
 });
-for (const end of ["pointerup", "pointercancel", "lostpointercapture"]) {
+chamber.addEventListener("pointerup", event => {
+  if (event.pointerId !== pointer?.id) return;
+  const tapped = !pointer.dragged && Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y) < 12;
+  pointer = null;
+  if (frame) cancelAnimationFrame(frame);
+  frame = 0;
+  aimPointer(event);
+  if (tapped && target) grab();
+});
+for (const end of ["pointercancel", "lostpointercapture"]) {
   chamber.addEventListener(end, event => {
-    if (event.pointerId === pointer) pointer = null;
+    if (event.pointerId === pointer?.id) pointer = null;
   });
 }
 
@@ -215,7 +239,7 @@ prizes.forEach(prize => {
     event.preventDefault();
     if (event.detail === 0) {
       aimAt(prize);
-      grab();
+      grab(prize);
     }
   });
 });
@@ -226,10 +250,6 @@ chamber.addEventListener("click", event => {
   aimPointer(event);
   grab();
 });
-moveButtons.forEach(button => {
-  button.addEventListener("click", () => move(button.dataset.axis, Number(button.dataset.step)));
-});
-controls.querySelector(".grab").addEventListener("click", grab);
 
 const keys = { ArrowLeft:["x", -1], ArrowRight:["x", 1], ArrowUp:["y", -1], ArrowDown:["y", 1] };
 cabinet.addEventListener("keydown", event => {
@@ -245,7 +265,7 @@ cabinet.addEventListener("keydown", event => {
   }
 });
 document.addEventListener("keydown", event => {
-  if (profileDialog.open) return;
+  if (profileDialog.open || contactDialog.open) return;
   if (event.target === document.body && cabinet.getBoundingClientRect().top >= -2) {
     const direction = keys[event.key];
     if (direction || event.code === "Space") {
@@ -263,7 +283,7 @@ document.addEventListener("keydown", event => {
 });
 
 function setHint() {
-  hint.textContent = touch.matches ? "Drag to aim, then tap Grab" : "Move to aim · Click or press Space to grab";
+  hint.textContent = touch.matches ? "Drag to aim · Tap a cube to grab" : "Move to aim · Click or press Space to grab";
 }
 touch.addEventListener("change", setHint);
 setHint();
@@ -273,13 +293,17 @@ function refresh() {
   renderAim();
 }
 window.addEventListener("resize", refresh);
-window.addEventListener("pageshow", () => {
-  reset();
+function restoreAim() {
   const remembered = new URL(location.href).searchParams.get("aim") || location.hash.slice(1);
   const prize = prizes.find(entry => entry.id === remembered);
   if (prize) aimAt(prize);
   else renderAim();
-  if (location.hash === "#about" && !profileDialog.open && profileDialog.showModal) openProfile(profileShortcut);
+}
+window.addEventListener("pageshow", () => {
+  reset();
+  restoreAim();
+  if (location.hash === "#about" && profileDialog.showModal) openPanel(profileDialog, profileShortcut);
+  if (location.hash === "#contact" && contactDialog.showModal) openPanel(contactDialog, cabinet.querySelector(".contact-shortcut"));
 });
 
 if (document.fullscreenEnabled) {
@@ -299,7 +323,7 @@ if (document.fullscreenEnabled) {
   });
 }
 
-const ballTones = ["#65827b", "#72837d", "#56736a", "#7c898e", "#68766c", "#809090"];
+const ballTones = ["#b69ce4", "#91cde2", "#edabb9", "#faf0de", "#9cb3ed", "#f8caad"];
 let ballSeed = 139;
 function variation() {
   ballSeed = (ballSeed * 16807) % 2147483647;
@@ -332,7 +356,7 @@ layBalls(chamber.querySelector(".foreground-balls"), [
   {count:17, bottom:4, diameter:7.8},
   {count:14, bottom:-2, diameter:9},
 ]);
-controls.hidden = false;
+instructions.hidden = false;
 cabinet.setAttribute("data-ready", "");
 chamber.tabIndex = 0;
 chamber.setAttribute("role", "group");
@@ -340,20 +364,26 @@ chamber.setAttribute("aria-label", "Claw aiming area");
 renderAim();
 
 if (!motion.matches) {
-  import("./cabinet-3d.mjs?v=physics").then(({createCabinet}) => createCabinet(chamber, prizes, {
+  import("./cabinet-3d.mjs?v=prize-room").then(({createCabinet}) => createCabinet(chamber, prizes, {
     lost() {
       simulation = undefined;
+      arriving = false;
       cabinet.removeAttribute("data-rendered");
+      cabinet.removeAttribute("data-arriving");
       reset();
       renderAim();
     },
+    settled() {
+      arriving = false;
+      cabinet.removeAttribute("data-arriving");
+      restoreAim();
+    },
   })).then(scene => {
     simulation = scene;
+    arriving = true;
     cabinet.setAttribute("data-rendered", "");
-    const remembered = new URL(location.href).searchParams.get("aim") || location.hash.slice(1);
-    const prize = prizes.find(entry => entry.id === remembered);
-    if (prize) aimAt(prize);
-    else renderAim();
+    cabinet.setAttribute("data-arriving", "");
+    renderAim();
   }).catch(() => { /* The CSS cabinet remains fully playable. */ });
 }
 
