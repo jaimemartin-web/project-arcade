@@ -31,14 +31,7 @@ class LoadWire extends CANNON.DistanceConstraint {
     ni.scale(this.distance,ri);
   }
 }
-const palette = [0xeee9dd, 0x8b9cad, 0xeee9dd, 0x8b9cad, 0xeee9dd, 0xeee9dd, 0x8b9cad, 0xeee9dd, 0x8b9cad, 0x2755d9];
-const designs = {
-  cargo: {shell:"#fda268", face:"#ffd088", mark:"#a63a37", ink:"#44233e", pattern:"arrows"},
-  backoffice: {shell:"#61c5cf", face:"#b5f1d9", mark:"#247483", ink:"#153747", pattern:"dots"},
-  uninorte: {shell:"#ec718d", face:"#ffb7c0", mark:"#aa3d68", ink:"#552043", pattern:"pages"},
-  profile: {shell:"#9278db", face:"#c3a6fb", mark:"#6034a4", ink:"#311d5d", pattern:"stars"},
-};
-
+const palette = [0xd9d6cf,0x778795,0xc6c8c6,0x96a0a4,0xdedbd1,0xa9afaf,0x83919b,0xc3c0b6,0xd0d3d3,0x385c8a];
 function random(seed) {
   return () => {
     seed = (seed * 16807) % 2147483647;
@@ -125,120 +118,28 @@ function backdropTexture() {
   return map;
 }
 
-function emblem(ctx, style, side) {
-  ctx.save();
-  ctx.strokeStyle=ctx.fillStyle=style.mark;
-  ctx.globalAlpha=side ? .53 : .8;
-  ctx.lineWidth=6;
-  ctx.lineJoin="round";
-  ctx.lineCap="round";
-  if (style.pattern === "arrows") {
-    for(let i=0;i<3;i++) {
-      ctx.beginPath();
-      ctx.moveTo(35+i*23,117);
-      ctx.lineTo(63+i*23,145);
-      ctx.lineTo(35+i*23,173);
-      ctx.stroke();
-    }
-  } else if (style.pattern === "dots") {
-    for(let row=0;row<3;row++) for(let column=0;column<5;column++) {
-      ctx.beginPath();
-      ctx.arc(333+column*25,54+row*22,6-row,0,Math.PI*2);
-      ctx.fill();
-    }
-  } else if (style.pattern === "pages") {
-    for(let i=0;i<3;i++) {
-      ctx.beginPath();
-      ctx.roundRect(343-i*14,88+i*22,109,48,8);
-      ctx.stroke();
-    }
-  } else {
-    for(const [x,y,s] of [[397,104,36],[445,165,14],[100,399,30]]) {
-      ctx.beginPath();
-      ctx.moveTo(x,y-s); ctx.quadraticCurveTo(x+4,y-4,x+s,y);
-      ctx.quadraticCurveTo(x+4,y+4,x,y+s); ctx.quadraticCurveTo(x-4,y+4,x-s,y);
-      ctx.quadraticCurveTo(x-4,y-4,x,y-s); ctx.fill();
-    }
-  }
-  ctx.restore();
-}
-
-function faceTexture(link, logo) {
+function faceTexture(link,logo,color) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 512;
   const ctx = canvas.getContext("2d");
-  const style=designs[link.id];
-  const color=ctx.createLinearGradient(0,0,470,512);
-  color.addColorStop(0,style.face);
-  color.addColorStop(1,style.shell);
   ctx.fillStyle = color;
-  ctx.fillRect(0, 0, 512, 512);
-  const rng = random(203);
-  for (let index = 0; index < 32000; index++) {
-    ctx.fillStyle = rng() > .5 ? "#fff2d20b" : "#141d220c";
-    ctx.fillRect(rng()*512, rng()*512, 1+rng()*2, 1+rng()*2);
-  }
-  ctx.strokeStyle = "#fff5f6b0";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.roundRect(19,19,474,474,52);
-  ctx.stroke();
-  ctx.strokeStyle = style.mark+"85";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.roundRect(29,29,454,454,43);
-  ctx.stroke();
-  emblem(ctx,style,false);
+  ctx.fillRect(0,0,512,512);
+  ctx.fillStyle = "#f6edda";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = style.ink;
   if (logo?.naturalWidth) {
-    const ratio = Math.min(366 / logo.naturalWidth, 150 / logo.naturalHeight);
-    const width = logo.naturalWidth * ratio;
-    const height = logo.naturalHeight * ratio;
-    const y = link.id === "cargo" ? 256 : 208;
-    ctx.fillStyle = "#fff8f3";
-    ctx.beginPath();
-    ctx.roundRect(238-width/2, y-height/2-17, width+36, height+34, 18);
-    ctx.fill();
-    ctx.drawImage(logo, 256-width/2, y-height/2, width, height);
-    if (link.id !== "cargo") {
-      ctx.fillStyle = style.ink;
-      ctx.font = "700 36px Geist, sans-serif";
-      ctx.fillText(link.dataset.title, 256, 350, 409);
-    }
-  } else {
-    const lines = link.querySelector("strong")?.innerHTML.split(/<br\s*\/?\s*>/i) ?? [link.dataset.title];
-    ctx.font = "800 66px Bricolage, sans-serif";
-    lines.forEach((line, index) => ctx.fillText(line, 256, 256+(index-(lines.length-1)/2)*69, 410));
+    const scale = Math.min(300/logo.naturalWidth,126/logo.naturalHeight);
+    const width = logo.naturalWidth*scale;
+    const height = logo.naturalHeight*scale;
+    ctx.drawImage(logo,256-width/2,199-height/2,width,height);
+  } else if (link.id === "profile") {
+    ctx.font = "800 112px Geist, sans-serif";
+    ctx.fillText("JM",256,204);
   }
+  ctx.font = "700 44px Geist, sans-serif";
+  ctx.fillText(link.dataset.title,256,338,415);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
-  return map;
-}
-
-function sideTexture(style) {
-  const canvas=document.createElement("canvas");
-  canvas.width=canvas.height=512;
-  const ctx=canvas.getContext("2d");
-  const tint=ctx.createLinearGradient(0,0,512,512);
-  tint.addColorStop(0,style.face);
-  tint.addColorStop(.55,style.shell);
-  tint.addColorStop(1,style.mark);
-  ctx.fillStyle=tint;
-  ctx.fillRect(0,0,512,512);
-  ctx.strokeStyle="#fffaf288";
-  ctx.lineWidth=7;
-  ctx.beginPath();
-  ctx.roundRect(25,25,462,462,52);
-  ctx.stroke();
-  ctx.save();
-  ctx.translate(-93,-65);
-  ctx.scale(1.3,1.3);
-  emblem(ctx,style,true);
-  ctx.restore();
-  const map=new THREE.CanvasTexture(canvas);
-  map.colorSpace=THREE.SRGBColorSpace;
   return map;
 }
 
@@ -286,22 +187,22 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     return img;
   }));
   await Promise.allSettled([
-    document.fonts.load("800 66px Bricolage"),
-    document.fonts.load("700 36px Geist")
+    document.fonts.load("800 112px Geist"),
+    document.fonts.load("700 44px Geist")
   ]);
-  const decals = links.map((link,index) => faceTexture(link, imported[index]));
-  const trims = links.map(link => sideTexture(designs[link.id]));
+  const colors = links.map(link => getComputedStyle(link).getPropertyValue("--shell").trim());
+  const decals = links.map((link,index) => faceTexture(link,imported[index],colors[index]));
   const metal = new THREE.MeshStandardMaterial({color:0xcdd6e1, metalness:.95, roughness:.23,
     bumpMap:steelGrain, bumpScale:.006, envMapIntensity:1.45});
   const blackMetal = new THREE.MeshStandardMaterial({color:0x343842, metalness:.81, roughness:.31,
     envMapIntensity:1.25});
   const rubber = new THREE.MeshStandardMaterial({color:0x202127, roughness:.74});
   const cableJacket = new THREE.MeshStandardMaterial({color:0x151923, roughness:.34, metalness:.14});
-  const plush = new THREE.MeshStandardMaterial({color:0xe6bce4,roughness:.99,bumpMap:plasticBump,bumpScale:.058});
-  const innerEar = new THREE.MeshStandardMaterial({color:0xfae6e8,roughness:.96,bumpMap:plasticBump,bumpScale:.039});
-  const duckSkin = new THREE.MeshPhysicalMaterial({color:0xffc65a,roughness:.4,clearcoat:.46,clearcoatRoughness:.33});
-  const duckBill = new THREE.MeshStandardMaterial({color:0xff8157,roughness:.51});
-  const eyes = new THREE.MeshStandardMaterial({color:0x342048,roughness:.47});
+  const plush = new THREE.MeshStandardMaterial({color:0x948478,roughness:.99,bumpMap:plasticBump,bumpScale:.060});
+  const innerEar = new THREE.MeshStandardMaterial({color:0xb5a195,roughness:.96,bumpMap:plasticBump,bumpScale:.039});
+  const duckSkin = new THREE.MeshPhysicalMaterial({color:0xc6933b,roughness:.59,clearcoat:.16,clearcoatRoughness:.45});
+  const duckBill = new THREE.MeshStandardMaterial({color:0xa96039,roughness:.63});
+  const eyes = new THREE.MeshStandardMaterial({color:0x272521,roughness:.53});
   const rig = new THREE.Group();
   scene.add(rig);
   function mesh(geometry, material, parent, x = 0, y = 0, z = 0) {
@@ -409,6 +310,9 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
   let pose = {x:.5,y:.54};
   let task, joint, heldCube, handle = 0, last = 0, activeUntil = 0, dead = false;
   let accumulator = 0;
+  let quietTime = 0;
+  let renderScale = 1;
+  let slowFrames = 0;
   let arrival = 0;
   let hasEntered = false;
   let started = false;
@@ -430,7 +334,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     body(shape,0,FRAME,CUBE|BALL|CLAW,position);
   }
 
-  function toy(type, unit, depth, size, arriving) {
+  function toy(type, unit, depth, size, support) {
     const object=new THREE.Group();
     roomGroup.add(object);
     const geometry=new THREE.SphereGeometry(1,18,12);
@@ -459,7 +363,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
       part([.072,.049,.036],0,.265,.405,innerEar);
     }
     const toyBody=body(new CANNON.Box(new CANNON.Vec3(size*.47,size*.49,size*.40)),.62,
-      CUBE,FRAME|CUBE|BALL,[worldX(unit,depth),arriving ? 8.5+size : 2.5,depth]);
+      CUBE,FRAME|CUBE|BALL,[worldX(unit,depth),support+size*.49+.02,depth]);
     toyBody.quaternion.setFromEuler(0,type==="duck" ? -.47 : .19,type==="duck" ? .14 : -.19);
     toyBody.angularFactor.set(.14,.72,.14);
     toyBody.angularDamping=.78;
@@ -504,9 +408,9 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     const rows = compact ? 8 : 7;
     const frontCount = compact ? 12 : 21;
     const packedCount = compact ? 40 : 22;
-    const ballMaterial = new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.39,metalness:.08,
-      clearcoat:.56,clearcoatRoughness:.35,bumpMap:plasticBump,bumpScale:.007,envMapIntensity:.72});
-    ballMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1,16,11),ballMaterial,columns*rows+frontCount+packedCount);
+    const ballMaterial = new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.55,metalness:.12,
+      clearcoat:.22,clearcoatRoughness:.46,bumpMap:plasticBump,bumpScale:.006,envMapIntensity:.66});
+    ballMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1,18,12),ballMaterial,columns*rows+frontCount+packedCount);
     ballMesh.castShadow = ballMesh.receiveShadow = true;
     ballMesh.frustumCulled = false;
     roomGroup.add(ballMesh);
@@ -522,12 +426,12 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
         const span = halfWidth*1.94;
         const x = ((col+.32+rng()*.39)/columns-.5)*span;
         const z = -3.65 + row*(8.25/rows)+rng()*.38;
-        const y = arriving && rng() > .55 ? 7.7+rng()*4.1 : r+.12+rng()*.51;
+        const y = r+.02+rng()*.38;
         addBall(x,y,z,r);
       }
     }
     for(let i=0;i<frontCount;i++) {
-      const r=radius*(1.07+rng()*.57);
+      const r=radius*(.91+rng()*.36);
       const x=((i+rng()*.55)/frontCount-.5)*halfWidth*1.92;
       addBall(x,r+.12+rng()*.48,3.75+rng()*1.35,r);
     }
@@ -535,7 +439,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     const positions = compact ? [[.25,-2.86,1.90],[.75,-2.80,1.90],[.30,1.95,.48],[.70,2.02,.49]]
       : [[.18,-1.3,.89],[.39,.43,.83],[.60,-.88,.94],[.80,.57,.87]];
     const baseSize = compact ? clamp(worldX(.80,1.8),.65,1.31) : 1.68;
-    const makeCube = size => new RoundedBoxGeometry(size,size,size,4,size*.092);
+    const makeCube = size => new RoundedBoxGeometry(size,size,size,4,size*.033);
     const standardCube = makeCube(baseSize);
     const nearCube = compact ? makeCube(baseSize*.84) : standardCube;
     cubes = links.map((link,index) => {
@@ -552,14 +456,15 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
           addBall(px,support-r*5,pz,r*1.13,0);
         }
       }
-      const shine = {roughness:.32,metalness:.13,clearcoat:.75,clearcoatRoughness:.29,
-        bumpMap:plasticBump,bumpScale:.012,envMapIntensity:.74};
-      const colored = new THREE.MeshPhysicalMaterial({color:0xffffff,map:trims[index],...shine});
-      const front = new THREE.MeshPhysicalMaterial({color:0xffffff,map:decals[index],...shine,clearcoat:.49});
+      const finish = {roughness:.48,metalness:.43,clearcoat:.19,clearcoatRoughness:.42,
+        bumpMap:steelGrain,bumpScale:.008,envMapIntensity:.92};
+      const colored = new THREE.MeshPhysicalMaterial({color:colors[index],...finish});
+      const front = new THREE.MeshPhysicalMaterial({map:decals[index],...finish});
       const object = mesh(near ? nearCube : standardCube,[colored,colored,colored,colored,front,colored],roomGroup);
       const half = size/2;
       const cubeBody = body(new CANNON.Box(new CANNON.Vec3(half,half,half)),
         1.85,CUBE,FRAME|CUBE|BALL,[x,arriving ? 8.6+index*.63 : support+half+.09,z]);
+      if (arriving) world.removeBody(cubeBody);
       const angle=[.26,-.33,.36,-.31][index];
       cubeBody.quaternion.setFromEuler(0,angle,0);
       cubeBody.angularFactor.set(.20,1,.20);
@@ -576,9 +481,15 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
       const x=worldX(unit,z);
       const r=compact ? .33 : .43;
       for(const side of [-1,1]) addBall(x+side*scale*.23,support-r,z,r,0);
-      return toy(type,unit,z,scale,arriving);
+      return toy(type,unit,z,scale,support);
     });
 
+    // Settle the prize bed before the project cubes enter the simulation.
+    for (let step=0;step<210;step++) {
+      world.step(FIXED_STEP);
+      if (!world.hasActiveBodies) break;
+    }
+    if (arriving) cubes.forEach(({cubeBody}) => world.addBody(cubeBody));
     trolley = body(new CANNON.Sphere(.01),0,0,0,[0,8.8,0]);
     trolley.type = CANNON.Body.KINEMATIC;
     trolley.allowSleep = false;
@@ -598,8 +509,8 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     cableJoint = new LoadWire(trolley,clawBody,3.35-EYELET_HEIGHT);
     world.addConstraint(cableJoint);
     winchSpeed = 0;
+    quietTime = 0;
     arrival=arriving ? 3.12 : 0;
-    if(!arriving) for (let index=0;index<100;index++) world.step(FIXED_STEP);
   }
 
   function resize() {
@@ -612,7 +523,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     responsive.compact = compact;
     responsive.width = width;
     responsive.height = height;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1,compact ? 1.4 : 1.55));
+    renderer.setPixelRatio(renderScale*Math.min(devicePixelRatio || 1,compact ? 1.4 : 1.55));
     renderer.setSize(width,height,false);
     camera.aspect = width/height;
     camera.position.set(0,compact ? 2.66 : 2.63,compact ? 12.7 : 13.3);
@@ -882,7 +793,14 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
   function frame(time) {
     handle = 0;
     if (dead || document.hidden) return;
-    const dt = Math.min(.10,Math.max(.001,last ? (time-last)/1000 : FIXED_STEP));
+    const elapsed = last ? (time-last)/1000 : FIXED_STEP;
+    const dt = clamp(elapsed,.001,.20);
+    slowFrames = elapsed > .045 ? slowFrames+1 : 0;
+    if (slowFrames >= 5 && renderScale > .65) {
+      renderScale = Math.max(.65,renderScale-.175);
+      renderer.setPixelRatio(renderScale*Math.min(devicePixelRatio || 1,responsive.compact ? 1.4 : 1.55));
+      slowFrames = 0;
+    }
     last = time;
     updateAim();
     accumulator += dt;
@@ -919,17 +837,22 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     cubes.forEach(cube=>{
       cube.object.position.copy(cube.cubeBody.position);
       cube.object.quaternion.copy(cube.cubeBody.quaternion);
-      cube.front.emissive.set(cube.link.id===selected ? 0x548260 : 0x000000);
-      cube.front.emissiveIntensity = .19;
+      cube.front.emissive.set(cube.link.id===selected ? 0xdad4c9 : 0x000000);
+      cube.front.emissiveIntensity = .045;
       if (!task && !joint) projectLink(cube);
     });
     toys.forEach(({object,toyBody})=>{
       object.position.copy(toyBody.position);
       object.quaternion.copy(toyBody.quaternion);
     });
+    const trolleyError = Math.hypot(trolley.position.x-aimWorld.x,trolley.position.z-aimWorld.z);
+    const movingClaw = clawBody.velocity.lengthSquared() > .0025 ||
+      clawBody.angularVelocity.lengthSquared() > .0049 || Math.abs(winchSpeed) > .04 ||
+      (!joint && trolleyError > .028);
+    quietTime = movingClaw ? 0 : quietTime+dt;
     drawSuspension();
     renderer.render(scene,camera);
-    if (task || arrival > 0 || time < activeUntil) handle = requestAnimationFrame(frame);
+    if (task || arrival > 0 || quietTime < .24 || time < activeUntil) handle = requestAnimationFrame(frame);
     else last = 0;
   }
 
@@ -971,7 +894,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     else wake(500);
   });
   return {
-    aim(point, id) {pose=point;selected=id;wake(1450);},
+    aim(point, id) {pose=point;selected=id;quietTime=0;wake(150);},
     pick(id, phase) {
       cancel();
       updateAim();

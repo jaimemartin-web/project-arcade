@@ -7,7 +7,6 @@ const instructions = cabinet.querySelector(".arcade-readout");
 const readout = cabinet.querySelector(".readout strong");
 const hint = cabinet.querySelector("#aim-instructions");
 const status = cabinet.querySelector("#machine-status");
-const fullscreen = cabinet.querySelector(".fullscreen");
 const profileDialog = document.querySelector(".profile-dialog");
 const contactDialog = document.querySelector(".contact-dialog");
 const profileShortcut = cabinet.querySelector(".profile-shortcut");
@@ -306,24 +305,7 @@ window.addEventListener("pageshow", () => {
   if (location.hash === "#contact" && contactDialog.showModal) openPanel(contactDialog, cabinet.querySelector(".contact-shortcut"));
 });
 
-if (document.fullscreenEnabled) {
-  fullscreen.hidden = false;
-  fullscreen.addEventListener("click", async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
-    } catch {
-      status.textContent = "Fullscreen is unavailable in this browser.";
-    }
-  });
-  document.addEventListener("fullscreenchange", () => {
-    const label = document.fullscreenElement ? "Exit fullscreen" : "Enter fullscreen";
-    fullscreen.setAttribute("aria-label", label);
-    fullscreen.title = label;
-  });
-}
-
-const ballTones = ["#eee9dd", "#8b9cad", "#eee9dd", "#8b9cad", "#eee9dd", "#eee9dd", "#8b9cad", "#eee9dd", "#8b9cad", "#2755d9"];
+const ballTones = ["#d9d6cf","#778795","#c6c8c6","#96a0a4","#dedbd1","#a9afaf","#83919b","#c3c0b6","#d0d3d3","#385c8a"];
 let ballSeed = 139;
 function variation() {
   ballSeed = (ballSeed * 16807) % 2147483647;
@@ -364,7 +346,7 @@ chamber.setAttribute("aria-label", "Claw aiming area");
 renderAim();
 
 if (!motion.matches) {
-  import("./cabinet-3d.mjs?v=weight").then(({createCabinet}) => createCabinet(chamber, prizes, {
+  import("./cabinet-3d.mjs?v=finish").then(({createCabinet}) => createCabinet(chamber, prizes, {
     lost() {
       simulation = undefined;
       arriving = false;
