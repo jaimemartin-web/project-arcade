@@ -252,13 +252,13 @@ async function grab(prize = target) {
 }
 
 chamber.addEventListener("pointermove", event => {
-  if (event.pointerType !== "mouse") {
-    if (pointer?.id === event.pointerId && Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)>=12) {
-      pointer.dragged = true;
-    }
-    return;
+  if (event.pointerType === "mouse") {
+    cabinet.removeAttribute("data-touch-aim");
+  } else {
+    if (pointer?.id !== event.pointerId) return;
+    if (!pointer.dragged && Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)<12) return;
+    pointer.dragged = true;
   }
-  cabinet.removeAttribute("data-touch-aim");
   if (frame) cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => {
     frame = 0;
@@ -282,14 +282,15 @@ chamber.addEventListener("pointerup", event => {
   pointer = null;
   if (frame) cancelAnimationFrame(frame);
   frame = 0;
-  if (tapped) {
-    aimPointer(event);
-    if (target) grab();
-  }
+  aimPointer(event);
+  if (tapped && target) grab();
 });
 for (const end of ["pointercancel", "lostpointercapture"]) {
   chamber.addEventListener(end, event => {
-    if (event.pointerId === pointer?.id) pointer = null;
+    if (event.pointerId !== pointer?.id) return;
+    pointer = null;
+    cancelAnimationFrame(frame);
+    frame = 0;
   });
 }
 
@@ -346,7 +347,7 @@ document.addEventListener("keydown", event => {
 });
 
 function setHint() {
-  hint.textContent = touch.matches ? "Tap a cube to open its project" : "Click a cube to open its project · Space to grab";
+  hint.textContent = touch.matches ? "Drag to aim · Tap a cube to grab" : "Click a cube to open its project · Space to grab";
 }
 touch.addEventListener("change", setHint);
 setHint();
