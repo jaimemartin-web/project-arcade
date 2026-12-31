@@ -420,6 +420,9 @@ window.addEventListener("pageshow", () => {
   if (entry.hidden) openLinkedPanel();
 });
 window.addEventListener("pagehide",() => reset(true));
+for (const eventName of ["pageswap","pagereveal"]) {
+  window.addEventListener(eventName,event => {event.viewTransition?.ready.catch(()=>{});});
+}
 window.addEventListener("popstate",() => {
   const previous = prizePanel;
   if (previous && history.state?.arcadePanel!==previous.id) {
@@ -509,7 +512,7 @@ if (motion.matches) {
   ready();
 } else {
   loadTimeout = setTimeout(() => ready(),20000);
-  import("./cabinet-3d.mjs?v=purple-mesh").then(({createCabinet}) => createCabinet(chamber, prizes, {
+  import("./cabinet-3d.mjs?v=purple-mesh-2").then(({createCabinet}) => createCabinet(chamber, prizes, {
     replay:!resuming,
     lost() {
       preparedScene = undefined;

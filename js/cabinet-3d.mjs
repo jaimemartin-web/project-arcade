@@ -523,7 +523,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
 
     const positions = compact
       ? [[.25,-2.86,1.90],[.75,-2.8,1.90],[.17,1.24,.60],[.50,2.38,.44],[.83,1.24,.60],[.67,3.86,.83]]
-      : [[.16,-1.3,.89],[.33,.43,.83],[.50,-.88,.98],[.67,.57,.85],[.84,-1.05,.92],[.74,2.53,1.02]];
+      : [[.16,-1.3,.89],[.33,.43,.83],[.50,-.88,.98],[.67,.57,.85],[.84,-.98,.72],[.74,2.53,1.02]];
     const composition = Math.min(1,1.72/camera.aspect);
     const baseSize = compact ? clamp(worldX(.80,1.8),.65,1.31) : 1.68;
     cubes = links.map((link,index) => {
