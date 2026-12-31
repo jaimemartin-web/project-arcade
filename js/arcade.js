@@ -15,8 +15,10 @@ const panels = [profileDialog,contactDialog,gothamDialog,volleyballDialog];
 const entry = document.querySelector(".entry");
 const enter = entry.querySelector(".entry-button");
 const entryStatus = entry.querySelector(".entry-status");
+const handoff = document.querySelector(".case-handoff");
+const handoffCover = handoff.querySelector(".handoff-cover");
+const handoffTitle = handoff.querySelector(".handoff-title");
 const profileShortcut = cabinet.querySelector(".profile-shortcut");
-const profilePrize = chamber.querySelector(".prize.profile");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const touch = matchMedia("(pointer: coarse)");
 const room = { left: .08, right: .92, back: .35, front: .88 };
@@ -28,6 +30,9 @@ let frame = 0;
 let simulation;
 let arriving = false;
 let preparedScene;
+let captureMotion;
+let prizePanel;
+const covers = new Map();
 cabinet.inert = true;
 
 function clamp(value, min, max) {
@@ -86,9 +91,19 @@ function move(axis, step) {
   else setAim(position.x, position.y + step * .045, true);
 }
 
-function reset() {
-  simulation?.cancel();
+function reset(keepHandoff = false) {
   cycle = undefined;
+  if (pointer && chamber.hasPointerCapture(pointer.id)) chamber.releasePointerCapture(pointer.id);
+  pointer = null;
+  cancelAnimationFrame(frame);
+  frame = 0;
+  simulation?.cancel();
+  captureMotion?.cancel();
+  captureMotion = undefined;
+  if (!keepHandoff) {
+    handoff.hidden = true;
+    handoffCover.replaceChildren();
+  }
   delete cabinet.dataset.phase;
   cabinet.style.removeProperty("--wire-length");
   prizes.forEach(prize => {
@@ -98,7 +113,7 @@ function reset() {
   status.textContent = "";
 }
 
-function openPanel(panel, trigger) {
+function openPanel(panel, trigger, fromGrab = false) {
   if (!panel.showModal) {
     location.hash = panel.id;
     return;
@@ -106,25 +121,51 @@ function openPanel(panel, trigger) {
   if (panel.open) return;
   reset();
   renderAim();
+  if (fromGrab) history.pushState({...history.state,arcadePanel:panel.id},"","#"+panel.id);
+  if (history.state?.arcadePanel===panel.id) prizePanel = panel;
   panel.showModal();
   panel.addEventListener("close", () => {
-    if (location.hash === "#" + panel.id) history.replaceState(null, "", "#machine");
+    if (prizePanel===panel) {
+      prizePanel = undefined;
+      if (history.state?.arcadePanel===panel.id) history.back();
+    } else if (location.hash === "#" + panel.id) {
+      history.replaceState(history.state,"","#machine");
+    }
     trigger.focus({preventScroll:true});
   }, {once:true});
 }
 
-function openPrize(prize) {
-  if (prize === profilePrize) {
-    openPanel(profileDialog, prize);
+function prepareCover(prize) {
+  if (!prize?.dataset.cover || covers.has(prize.id)) return;
+  const cover = new Image();
+  cover.alt = "";
+  cover.src = prize.dataset.cover;
+  covers.set(prize.id,cover);
+}
+
+async function openPrize(prize) {
+  const panel = panels.find(item => prize.hash==="#"+item.id);
+  if (panel) {
+    openPanel(panel,prize,true);
     return;
   }
-  if (prize.id === "gotham-prize") {
-    openPanel(gothamDialog,prize);
-    return;
-  }
-  if (prize.id === "volleyball-prize") {
-    openPanel(volleyballDialog,prize);
-    return;
+  if (!motion.matches && cycle) {
+    const token = cycle;
+    const bounds = simulation?.bounds(prize.id) ?? prize.getBoundingClientRect();
+    const cover = covers.get(prize.id);
+    handoffTitle.textContent = prize.dataset.title;
+    if (cover?.complete && cover.naturalWidth) handoffCover.replaceChildren(cover);
+    handoff.hidden = false;
+    const destination = handoffCover.getBoundingClientRect();
+    const dx = bounds.left+bounds.width/2-destination.left-destination.width/2;
+    const dy = bounds.top+bounds.height/2-destination.top-destination.height/2;
+    const scale = clamp(bounds.width/destination.width,.12,.55);
+    captureMotion = handoffCover.animate?.([
+      {transform:`translate(${dx}px,${dy}px) scale(${scale})`,opacity:.25},
+      {transform:"none",opacity:1}
+    ],{duration:300,easing:"cubic-bezier(.22,1,.36,1)",fill:"both"});
+    try { await (captureMotion?.finished ?? wait(300,token)); } catch { return; }
+    if (cycle!==token) return;
   }
   location.assign(prize.href);
 }
@@ -157,6 +198,7 @@ async function grab(prize = target) {
     openPrize(prize);
     return;
   }
+  prepareCover(prize);
 
   if (simulation && !motion.matches) {
     const token = Symbol();
@@ -325,8 +367,19 @@ window.addEventListener("pageshow", () => {
   restoreAim();
   if (entry.hidden) openLinkedPanel();
 });
+window.addEventListener("pagehide",() => reset(true));
+window.addEventListener("popstate",() => {
+  const previous = prizePanel;
+  if (previous && history.state?.arcadePanel!==previous.id) {
+    prizePanel = undefined;
+    for (const panel of [...panels].reverse()) if (panel.open) panel.close();
+  }
+  reset();
+  restoreAim();
+  if (entry.hidden) openLinkedPanel();
+});
 
-const ballTones = ["#d9d6cf","#778795","#c6c8c6","#96a0a4","#dedbd1","#a9afaf","#83919b","#c3c0b6","#d0d3d3","#385c8a"];
+const ballTones = ["#756487","#9a86b0","#53415e","#2e2939","#b4a0cb","#6d5b80","#705567","#b27967","#ad8fc5","#45384e"];
 let ballSeed = 139;
 function variation() {
   ballSeed = (ballSeed * 16807) % 2147483647;
@@ -376,16 +429,18 @@ function ready(scene) {
   preparedScene = scene;
   enter.disabled = false;
   entryStatus.textContent = "";
-  if (location.hash) enter.click();
+  if (location.hash || history.state?.arcadeEntered) enter.click();
 }
 
 enter.addEventListener("click",() => {
   if (entry.hidden) return;
   simulation = preparedScene;
+  const replay = !history.state?.arcadeEntered;
+  history.replaceState({...history.state,arcadeEntered:true},"");
   if (simulation) {
-    arriving = true;
+    arriving = replay;
     cabinet.setAttribute("data-rendered","");
-    cabinet.setAttribute("data-arriving","");
+    cabinet.toggleAttribute("data-arriving",replay);
     renderAim();
     simulation.start();
   }
@@ -400,7 +455,8 @@ if (motion.matches) {
   ready();
 } else {
   loadTimeout = setTimeout(() => ready(),20000);
-  import("./cabinet-3d.mjs?v=resin").then(({createCabinet}) => createCabinet(chamber, prizes, {
+  import("./cabinet-3d.mjs?v=after-hours").then(({createCabinet}) => createCabinet(chamber, prizes, {
+    replay:!history.state?.arcadeEntered,
     lost() {
       preparedScene = undefined;
       ready();

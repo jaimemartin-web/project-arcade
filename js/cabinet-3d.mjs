@@ -33,7 +33,7 @@ class LoadWire extends CANNON.DistanceConstraint {
     ni.scale(this.distance,ri);
   }
 }
-const palette = [0xd9d6cf,0x778795,0xc6c8c6,0x96a0a4,0xdedbd1,0xa9afaf,0x83919b,0xc3c0b6,0xd0d3d3,0x385c8a];
+const palette = [0x756487,0x9a86b0,0x53415e,0x2e2939,0xb4a0cb,0x6d5b80,0x705567,0xb27967,0xad8fc5,0x45384e];
 function random(seed) {
   return () => {
     seed = (seed * 16807) % 2147483647;
@@ -65,11 +65,11 @@ function surfaceTexture(renderer, brushed) {
 
 function lightbox(renderer) {
   const enclosure = new THREE.Scene();
-  enclosure.background = new THREE.Color(0x838d88);
+  enclosure.background = new THREE.Color(0x68566f);
   const panels = [
-    [0xfff4df, 3.3, 0, 4, 3, 8, 3],
-    [0xd5f1ed, 2, -5, 3, 1, 2, 7],
-    [0xb4d6d1, 1.4, 5, 1, -2, 3, 6],
+    [0xffe2cf, 3.3, 0, 4, 3, 8, 3],
+    [0xead7ff, 2, -5, 3, 1, 2, 7],
+    [0xb99ace, 1.4, 5, 1, -2, 3, 6],
   ];
   for (const [color, strength, x, y, z, width, height] of panels) {
     const material = new THREE.MeshBasicMaterial({
@@ -93,13 +93,13 @@ function backdropTexture() {
   canvas.height=1024;
   const ctx=canvas.getContext("2d");
   const fluid=ctx.createLinearGradient(60,100,1490,920);
-  fluid.addColorStop(0,"#d8e0e8");
-  fluid.addColorStop(.40,"#f4f7fb");
-  fluid.addColorStop(.69,"#e6edf3");
-  fluid.addColorStop(1,"#c5d1de");
+  fluid.addColorStop(0,"#181320");
+  fluid.addColorStop(.40,"#2c213a");
+  fluid.addColorStop(.69,"#382744");
+  fluid.addColorStop(1,"#1d1729");
   ctx.fillStyle=fluid;
   ctx.fillRect(0,0,1536,1024);
-  for (const [x,y,r,color] of [[1175,265,700,"#c7dcf5"],[245,775,525,"#b4c6d9"],[535,245,610,"#f4f7fb"]]) {
+  for (const [x,y,r,color] of [[1170,372,750,"#66486d"],[316,778,650,"#3f2f53"],[630,426,510,"#4d3858"]]) {
     const glow=ctx.createRadialGradient(x,y,0,x,y,r);
     glow.addColorStop(0,color);
     glow.addColorStop(1,color+"00");
@@ -108,10 +108,10 @@ function backdropTexture() {
   }
   const rng=random(214);
   for(let row=0;row<1024;row++) {
-    ctx.fillStyle=rng()>.48?"#ffffff15":"#5066800d";
+    ctx.fillStyle=rng()>.48?"#ebccff08":"#0d081609";
     ctx.fillRect(0,row,1536,1);
     for(let stroke=0;stroke<17;stroke++) {
-      ctx.fillStyle=rng()>.5?"#faffff16":"#4a5b6c0c";
+      ctx.fillStyle=rng()>.5?"#f7dcff0b":"#0c091510";
       ctx.fillRect(rng()*1536,row,20+rng()*175,1);
     }
   }
@@ -172,7 +172,7 @@ function volleyballTexture() {
   return map;
 }
 
-export async function createCabinet(chamber, links, { lost, settled } = {}) {
+export async function createCabinet(chamber, links, { lost, settled, replay = true } = {}) {
   const canvas = document.createElement("canvas");
   canvas.className = "cabinet-canvas";
   canvas.setAttribute("aria-hidden", "true");
@@ -188,9 +188,9 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
   const reflection = lightbox(renderer);
   scene.environment = reflection.texture;
   scene.environmentIntensity = .68;
-  scene.add(new THREE.HemisphereLight(0xf6f9ff, 0xa7b4c5, 1.18));
+  scene.add(new THREE.HemisphereLight(0xf2e5ff, 0x9d82b0, 1.13));
 
-  const key = new THREE.DirectionalLight(0xfff9ed, 1.35);
+  const key = new THREE.DirectionalLight(0xffeadf, 1.40);
   key.position.set(-5, 8.5, 7);
   key.target.position.set(0, 1, -.2);
   key.castShadow = true;
@@ -201,10 +201,10 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
   key.shadow.normalBias = .018;
   key.shadow.intensity=.53;
   scene.add(key, key.target);
-  const rim = new THREE.DirectionalLight(0xdce9ff, .87);
+  const rim = new THREE.DirectionalLight(0xdcc3ff, 1.02);
   rim.position.set(5, 4, -2);
   scene.add(rim);
-  const fill = new THREE.DirectionalLight(0xe6eeff, .49);
+  const fill = new THREE.DirectionalLight(0xebd9ff, .48);
   fill.position.set(5, 3, 6);
   scene.add(fill);
 
@@ -338,14 +338,14 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
   let ballBodies = [], cubes = [], toys = [];
   let selected = null;
   let pose = {x:.5,y:.54};
-  let task, joint, heldCube, handle = 0, last = 0, activeUntil = 0, dead = false;
+  let task, joint, heldCube, heldRest, handle = 0, last = 0, activeUntil = 0, dead = false;
   let accumulator = 0;
   let quietTime = 0;
   let renderScale = 1;
   let slowFrames = 0;
   let arrival = 0;
   let parkingProgress = 1;
-  let hasEntered = false;
+  let hasEntered = !replay;
   let started = false;
   let winchSpeed = 0;
 
@@ -519,7 +519,8 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
       } else {
         render = resinPrize(size,colors[index],ledColors[index],decals[index]);
       }
-      return {link,cubeBody,size,isBall,...render,lit:0,squash:0,landed:!drop,fallSpeed:0,anchorX:x,anchorZ:z,angle};
+      return {link,cubeBody,size,isBall,...render,lit:0,squash:0,landed:!drop,landTime:Infinity,
+        fallSpeed:0,anchorX:x,anchorZ:z,angle};
     });
     for(const [unit,z] of (compact ? [[.40,-.34],[.64,-.24],[.51,2.64],[.50,3.42]] : [[.31,1.14],[.69,.87]])) {
       addBall(worldX(unit,z),compact ? .31 : .36,z,compact ? .36 : .41,0);
@@ -629,6 +630,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
 
   function grip(cube) {
     const position = cube.cubeBody.position;
+    heldRest = {position:position.clone(),rotation:cube.cubeBody.quaternion.clone()};
     joint = [-1,1].map(side => {
       const point = new CANNON.Vec3(position.x+side*cube.size*.23,position.y+cube.size*.40,position.z+cube.size*.12);
       const hinge = new CANNON.PointToPointConstraint(clawBody,clawBody.pointToLocalFrame(point),
@@ -794,7 +796,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     }
   }
 
-  function projectLink(cube) {
+  function prizeBounds(cube) {
     const half = cube.size/2;
     cube.object.updateMatrixWorld(true);
     let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
@@ -808,10 +810,15 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
       }
     }
     const width = responsive.width/2, height = responsive.height/2;
-    cube.link.style.setProperty("--hit-left", Math.round((left+1)*width+5)+"px");
-    cube.link.style.setProperty("--hit-top", Math.round((top+1)*height+5)+"px");
-    cube.link.style.setProperty("--hit-width", Math.max(44,Math.round((right-left)*width-10))+"px");
-    cube.link.style.setProperty("--hit-height", Math.max(44,Math.round((bottom-top)*height-10))+"px");
+    return {left:(left+1)*width,top:(top+1)*height,width:(right-left)*width,height:(bottom-top)*height};
+  }
+
+  function projectLink(cube) {
+    const {left,top,width,height} = prizeBounds(cube);
+    cube.link.style.setProperty("--hit-left", Math.round(left+5)+"px");
+    cube.link.style.setProperty("--hit-top", Math.round(top+5)+"px");
+    cube.link.style.setProperty("--hit-width", Math.max(44,Math.round(width-10))+"px");
+    cube.link.style.setProperty("--hit-height", Math.max(44,Math.round(height-10))+"px");
   }
 
   function setRod(rod,from,to,direction) {
@@ -880,6 +887,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
       drive(FIXED_STEP);
       world.step(FIXED_STEP);
       for (const prize of cubes) {
+        prize.landTime += FIXED_STEP;
         if (prize.landed || prize.fallSpeed > -.65) continue;
         const body = prize.cubeBody;
         const landed = world.contacts.some(({bi,bj}) =>
@@ -887,7 +895,8 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
           (bj===body && (bi.collisionFilterGroup & (BALL|FRAME))));
         if (!landed) continue;
         prize.landed = true;
-        body.velocity.y = .72;
+        prize.landTime = 0;
+        body.velocity.y = clamp(-prize.fallSpeed*.13,.86,1.34);
       }
       accumulator -= FIXED_STEP;
     }
@@ -926,10 +935,13 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
       else lightMoving = true;
       cube.innerLight.emissiveIntensity = cube.lit*(cube.isBall ? .065 : .85);
       const pinched = heldCube===cube || (task?.cube===cube && task.stage==="close" && task.grippable);
-      const squeeze = pinched ? .036 : 0;
+      const squeeze = pinched ? (cube.isBall ? .027 : .071) : 0;
       cube.squash += (squeeze-cube.squash)*(1-Math.exp(-dt*14));
-      cube.object.scale.set(1-cube.squash,1+.38*cube.squash,1-cube.squash);
-      if (Math.abs(squeeze-cube.squash)>.001) lightMoving = true;
+      const {landTime} = cube;
+      const bounce = landTime < .68 ? .16*Math.exp(-landTime*5.5)*Math.sin(landTime*19) : 0;
+      cube.object.scale.set(1-cube.squash+.45*bounce,1+.54*cube.squash-bounce,1-cube.squash+.45*bounce);
+      cube.object.position.y -= cube.size*.45*bounce;
+      if (landTime < .68 || Math.abs(squeeze-cube.squash)>.001) lightMoving = true;
       if (!task && !joint) projectLink(cube);
     });
     toys.forEach(({object,toyBody})=>{
@@ -958,6 +970,16 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
       joint.forEach(hinge=>world.removeConstraint(hinge));
       joint = null;
     }
+    if (heldCube && heldRest) {
+      const body = heldCube.cubeBody;
+      body.position.copy(heldRest.position);
+      body.quaternion.copy(heldRest.rotation);
+      body.velocity.setZero();
+      body.angularVelocity.setZero();
+      body.aabbNeedsUpdate = true;
+      body.wakeUp();
+    }
+    heldRest = null;
     heldCube = null;
     const previous = task;
     task = null;
@@ -988,6 +1010,10 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
       if (started || dead) return;
       started = true;
       frame(performance.now());
+    },
+    bounds(id) {
+      const prize = cubes.find(item => item.link.id===id);
+      if (prize) return prizeBounds(prize);
     },
     dispose() {
       dead = true;

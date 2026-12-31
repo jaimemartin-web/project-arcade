@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#d8e0e8">
+  <meta name="theme-color" content="#191424">
   <meta name="description" content="Jaime Martin’s interactive UX/UI portfolio. Pick up a project in the arcade.">
   <meta property="og:title" content="Project Arcade — Jaime Martin">
   <meta property="og:description" content="Explore projects and the designer profile inside a playable claw machine.">
   <meta property="og:url" content="https://jaimemartin-web.github.io/project-arcade/">
   <title>Project Arcade — Jaime Martin</title>
   <link href="media/favicon.svg" rel="icon" type="image/svg+xml">
-  <link rel="stylesheet" href="css/arcade.css?v=resin">
+  <link rel="stylesheet" href="css/arcade.css?v=after-hours">
   <script>document.documentElement.classList.add("has-entry")</script>
-  <script src="js/arcade.js?v=resin" defer onerror="document.documentElement.classList.remove('has-entry')"></script>
+  <script src="js/arcade.js?v=after-hours" defer onerror="document.documentElement.classList.remove('has-entry')"></script>
 </head>
 <body>
   <a href="#machine" class="skip">Skip to the machine</a>
@@ -41,17 +41,17 @@
           </div>
           <div class="ball-bed" aria-hidden="true"></div>
           <div class="prizes">
-            <a class="prize cargo" id="cargo" href="project__e-cargo.html" data-title="E-Cargo" aria-label="Open E-Cargo case study">
+            <a class="prize cargo" id="cargo" href="project__e-cargo.html" data-title="E-Cargo" data-cover="media/e-cargo__banner.webp" aria-label="Open E-Cargo case study">
               <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
                 <span class="cube-front"><img class="cube-logo" src="media/e-cargo-mark.svg" width="393" height="82" alt="E-Cargo"></span>
               </span>
             </a>
-            <a class="prize backoffice" id="backoffice" href="project__backoffice.html" data-title="Backoffice 4.0" aria-label="Open Backoffice 4.0 case study">
+            <a class="prize backoffice" id="backoffice" href="project__backoffice.html" data-title="Backoffice 4.0" data-cover="media/backoffice__banner.webp" aria-label="Open Backoffice 4.0 case study">
               <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
                 <span class="cube-front"><strong>Backoffice 4.0</strong></span>
               </span>
             </a>
-            <a class="prize uninorte" id="uninorte" href="project__uninorte-pages.html" data-title="Uninorte Programs" aria-label="Open Uninorte Programs case study">
+            <a class="prize uninorte" id="uninorte" href="project__uninorte-pages.html" data-title="Uninorte Programs" data-cover="media/uninorte__banner.webp" aria-label="Open Uninorte Programs case study">
               <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
                 <span class="cube-front"><img class="cube-logo cube-symbol" src="media/uninorte-mark.png" width="214" height="235" alt="Universidad del Norte"><strong>Uninorte Programs</strong></span>
               </span>
@@ -78,6 +78,12 @@
         </div>
         <p class="sr-only" role="status" id="machine-status"></p>
     </section>
+    <div class="case-handoff" aria-hidden="true" hidden>
+      <div class="handoff-content">
+        <div class="handoff-cover"></div>
+        <p class="handoff-title"></p>
+      </div>
+    </div>
     <dialog class="profile-dialog" id="about" aria-labelledby="about-title">
       <div class="profile-content">
       <a class="profile-close" href="#machine" autofocus>Back to the machine <span aria-hidden="true">×</span></a>
