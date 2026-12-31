@@ -140,7 +140,7 @@ function faceTexture(link,logo,anisotropy,projectFont,compact) {
   const ctx = canvas.getContext("2d");
   ctx.scale(2,2);
   ctx.imageSmoothingQuality = "high";
-  const titled = link.id === "uninorte";
+  const titled = link.id === "uninorte" || link.id === "portal";
   if (logo?.naturalWidth) {
     const maxWidth = !compact && link.id==="gotham-prize" ? 380 : 446;
     const scale = Math.min(maxWidth/logo.naturalWidth,(titled ? (compact ? 148 : 170) : 220)/logo.naturalHeight);
@@ -154,7 +154,7 @@ function faceTexture(link,logo,anisotropy,projectFont,compact) {
     const about = link.id === "profile";
     ctx.font = about ? "800 82px Geist, sans-serif" : projectFont;
     if (about) ctx.fillText(link.dataset.title,256,243,436);
-    else if (compact && (titled || link.id==="backoffice" || link.id==="portal")) {
+    else if (compact && (titled || link.id==="backoffice")) {
       ctx.font = "700 68px Geist, sans-serif";
       const split = link.dataset.title.lastIndexOf(" ");
       const y = titled ? 291 : 216;
@@ -537,9 +537,9 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       "gotham-prize":[.50,2.38,.44,.84], profile:[.795,1.24,.60,.84],
       "volleyball-prize":[.65,-.43,1.62,.67], portal:[.50,-2.23,1.34,.79],
     } : {
-      cargo:[.191,1.26,0,1.08], backoffice:[.394,1.05,0,1.07], uninorte:[.583,.48,0,1],
-      "gotham-prize":[.298,-2.28,0,.82], profile:[.842,.88,0,1.01],
-      "volleyball-prize":[.721,2.45,0,.88], portal:[.715,-2.10,0,.83],
+      cargo:[.296,1.26,0,1.08], backoffice:[.501,1.05,0,1.07], uninorte:[.692,.48,0,1],
+      "gotham-prize":[.405,-2.28,0,.82], profile:[.871,.88,0,1.01],
+      "volleyball-prize":[.775,2.45,0,.88], portal:[.156,-2.10,0,.87],
     };
     const composition = Math.min(1,1.72/camera.aspect);
     const baseSize = compact ? clamp(worldX(.82,1.8),.72,1.40) : 1.80*clamp(camera.aspect/1.55,.62,1);

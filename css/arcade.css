@@ -150,13 +150,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
   position:absolute;left:var(--x);bottom:23%;width:var(--size);aspect-ratio:1;
   transform:translateX(-50%);outline-offset:10px!important;touch-action:manipulation;pointer-events:auto;
 }
-.prize.cargo{--x:19%}
-.prize.backoffice{--x:39%;--shell:#206744;--shell-dark:#164731;--led:#4de392;bottom:22%}
-.prize.uninorte{--x:58%;--shell:#941f31;--shell-dark:#691725;--led:#ff4c69;bottom:24%}
-.prize.gotham{--x:30%;--size:clamp(60px,11cqw,155px);--shell:#101113;--shell-dark:#0b0c0e;--led:#8e94a0;bottom:31%}
-.prize.profile{--x:84%;--shell:#67358f;--shell-dark:#3c205b;--led:#d5a4ff;bottom:21%}
-.prize.volleyball{--x:72%;--size:clamp(35px,7cqw,93px);--shell:#e9e3d3;--led:#ddb76c;bottom:13%}
-.prize.portal{--x:72%;--size:clamp(60px,11cqw,155px);--shell:#36586b;--shell-dark:#233b4c;--led:#83c8ed;bottom:32%}
+.prize.cargo{--x:30%}
+.prize.backoffice{--x:50%;--shell:#206744;--shell-dark:#164731;--led:#4de392;bottom:22%}
+.prize.uninorte{--x:69%;--shell:#ac242b;--shell-dark:#741820;--led:#ff5359;bottom:24%}
+.prize.gotham{--x:40%;--size:clamp(60px,11cqw,155px);--shell:#101113;--shell-dark:#0b0c0e;--led:#8e94a0;bottom:31%}
+.prize.profile{--x:87%;--shell:#67358f;--shell-dark:#3c205b;--led:#d5a4ff;bottom:21%}
+.prize.volleyball{--x:78%;--size:clamp(35px,7cqw,93px);--shell:#e9e3d3;--led:#ddb76c;bottom:13%}
+.prize.portal{--x:16%;--size:clamp(60px,11cqw,155px);--shell:#762039;--shell-dark:#471122;--led:#ef5179;bottom:32%}
 .prize::before{
   content:"";position:absolute;z-index:-1;bottom:-11%;left:-13%;width:126%;height:25%;
   background:#4c397a80;border-radius:50%;filter:blur(9px);
@@ -172,7 +172,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
 .cube-logo{display:block;width:72%;height:auto}
 .cube-symbol{width:29%}
 .cube-front:has(strong:nth-child(2)){align-content:center;gap:11%}
-.prize:is(.backoffice,.uninorte) .cube-front strong{font:700 var(--project-cube-type,clamp(.65rem,1.7cqw,1.2rem))/1.05 Geist,system-ui,sans-serif;letter-spacing:normal}
+.prize:is(.backoffice,.uninorte,.portal) .cube-front strong{font:700 var(--project-cube-type,clamp(.65rem,1.7cqw,1.2rem))/1.05 Geist,system-ui,sans-serif;letter-spacing:normal}
 .profile .cube-front strong{font-size:clamp(1rem,3.5cqw,2.45rem)}
 .volleyball .volleyball-face{
   background:radial-gradient(circle at 32% 24%,#ffffff8a,transparent 45%),
@@ -302,7 +302,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
   .prize.volleyball{--x:65%;--size:clamp(35px,11cqw,54px);bottom:29%}
   .prize.portal{--x:50%;--size:clamp(55px,19cqw,91px);bottom:43%}
   .cube-front strong{font-size:clamp(.79rem,4.25cqw,1.42rem)}
-  .prize:is(.backoffice,.uninorte){--project-cube-type:clamp(.57rem,2.9cqw,.9rem)}
+  .prize:is(.backoffice,.uninorte,.portal){--project-cube-type:clamp(.57rem,2.9cqw,.9rem)}
   .readout small{font-size:.59rem;letter-spacing:.065em}
   .readout strong{font-size:.94rem}
   .ball{width:clamp(16px,calc(var(--ball-size) * 1.45),78px)}
