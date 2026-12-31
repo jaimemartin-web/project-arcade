@@ -140,7 +140,7 @@ function faceTexture(link,logo,anisotropy,projectFont,compact) {
   const ctx = canvas.getContext("2d");
   ctx.scale(2,2);
   ctx.imageSmoothingQuality = "high";
-  const titled = link.id === "uninorte" || link.id === "portal";
+  const titled = link.id === "backoffice" || link.id === "uninorte" || link.id === "portal";
   if (logo?.naturalWidth) {
     const maxWidth = !compact && link.id==="gotham-prize" ? 380 : 446;
     const scale = Math.min(maxWidth/logo.naturalWidth,(titled ? (compact ? 148 : 170) : 220)/logo.naturalHeight);
@@ -154,10 +154,10 @@ function faceTexture(link,logo,anisotropy,projectFont,compact) {
     const about = link.id === "profile";
     ctx.font = about ? "800 82px Geist, sans-serif" : projectFont;
     if (about) ctx.fillText(link.dataset.title,256,243,436);
-    else if (compact && (titled || link.id==="backoffice")) {
+    else if (compact && titled) {
       ctx.font = "700 68px Geist, sans-serif";
       const split = link.dataset.title.lastIndexOf(" ");
-      const y = titled ? 291 : 216;
+      const y = 291;
       ctx.fillText(link.dataset.title.slice(0,split),256,y);
       ctx.fillText(link.dataset.title.slice(split+1),256,y+70);
     } else ctx.fillText(link.dataset.title,256,titled ? 329 : 244);
