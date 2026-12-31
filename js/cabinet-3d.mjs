@@ -120,10 +120,12 @@ function backdropTexture() {
   return map;
 }
 
-function faceTexture(link,logo) {
+function faceTexture(link,logo,anisotropy) {
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 512;
+  canvas.width = canvas.height = 1024;
   const ctx = canvas.getContext("2d");
+  ctx.scale(2,2);
+  ctx.imageSmoothingQuality = "high";
   const titled = link.id === "uninorte";
   if (logo?.naturalWidth) {
     const scale = Math.min(395/logo.naturalWidth,(titled ? 150 : 210)/logo.naturalHeight);
@@ -139,6 +141,7 @@ function faceTexture(link,logo) {
   }
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = anisotropy;
   return map;
 }
 
@@ -222,7 +225,8 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
   ]);
   const colors = links.map(link => getComputedStyle(link).getPropertyValue("--shell").trim());
   const ledColors = links.map(link => getComputedStyle(link).getPropertyValue("--led").trim());
-  const decals = links.map((link,index) => link.id==="volleyball-prize" ? null : faceTexture(link,imported[index]));
+  const printFiltering = Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  const decals = links.map((link,index) => link.id==="volleyball-prize" ? null : faceTexture(link,imported[index],printFiltering));
   const volleyballMap = volleyballTexture();
   const metal = new THREE.MeshStandardMaterial({color:0xcdd6e1, metalness:.95, roughness:.23,
     bumpMap:steelGrain, bumpScale:.006, envMapIntensity:1.45});
@@ -578,7 +582,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     responsive.widthBand = widthBand;
     responsive.width = width;
     responsive.height = height;
-    renderer.setPixelRatio(renderScale*Math.min(devicePixelRatio || 1,compact ? 1.4 : 1.55));
+    setRenderQuality(false);
     renderer.setSize(width,height,false);
     camera.aspect = width/height;
     camera.position.set(0,compact ? 2.66 : 2.63,compact ? 12.7 : 13.3);
@@ -587,6 +591,13 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     camera.updateMatrixWorld();
     if (rebuild) layout(!hasEntered);
     if (started) wake(3100);
+  }
+
+  function setRenderQuality(still) {
+    const density = devicePixelRatio || 1;
+    const pixelRatio = still ? Math.min(2,Math.max(1.3,density))
+      : Math.max(.75,renderScale*Math.min(density,responsive.compact ? 1.55 : 1.65));
+    if (Math.abs(renderer.getPixelRatio()-pixelRatio)>.01) renderer.setPixelRatio(pixelRatio);
   }
 
   function updateAim() {
@@ -876,7 +887,6 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     slowFrames = elapsed > .045 ? slowFrames+1 : 0;
     if (slowFrames >= 5 && renderScale > .65) {
       renderScale = Math.max(.65,renderScale-.175);
-      renderer.setPixelRatio(renderScale*Math.min(devicePixelRatio || 1,responsive.compact ? 1.4 : 1.55));
       slowFrames = 0;
     }
     last = time;
@@ -953,9 +963,11 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       clawBody.angularVelocity.lengthSquared() > .0049 || Math.abs(winchSpeed) > .04 ||
       (!joint && trolleyError > .028);
     quietTime = movingClaw ? 0 : quietTime+dt;
+    const keepRunning = task || arrival > 0 || lightMoving || quietTime < .24 || time < activeUntil;
+    setRenderQuality(!keepRunning);
     drawSuspension();
     renderer.render(scene,camera);
-    if (task || arrival > 0 || lightMoving || quietTime < .24 || time < activeUntil) handle = requestAnimationFrame(frame);
+    if (keepRunning) handle = requestAnimationFrame(frame);
     else last = 0;
   }
 

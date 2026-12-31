@@ -7,20 +7,19 @@ const instructions = cabinet.querySelector(".arcade-readout");
 const readout = cabinet.querySelector(".readout strong");
 const hint = cabinet.querySelector("#aim-instructions");
 const status = cabinet.querySelector("#machine-status");
-const profileDialog = document.querySelector(".profile-dialog");
 const contactDialog = document.querySelector(".contact-dialog");
 const gothamDialog = document.querySelector("#gotham");
 const volleyballDialog = document.querySelector("#volleyball");
-const panels = [profileDialog,contactDialog,gothamDialog,volleyballDialog];
+const panels = [contactDialog,gothamDialog,volleyballDialog];
 const entry = document.querySelector(".entry");
 const enter = entry.querySelector(".entry-button");
 const entryStatus = entry.querySelector(".entry-status");
 const handoff = document.querySelector(".case-handoff");
 const handoffCover = handoff.querySelector(".handoff-cover");
 const handoffTitle = handoff.querySelector(".handoff-title");
-const profileShortcut = cabinet.querySelector(".profile-shortcut");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const touch = matchMedia("(pointer: coarse)");
+const resuming = document.documentElement.hasAttribute("data-arcade-resume");
 const room = { left: .08, right: .92, back: .35, front: .88 };
 let position = { x: .50, y: .54 };
 let target = null;
@@ -149,7 +148,7 @@ async function openPrize(prize) {
     openPanel(panel,prize,true);
     return;
   }
-  if (!motion.matches && cycle) {
+  if (!motion.matches && cycle && prize.dataset.cover) {
     const token = cycle;
     const bounds = simulation?.bounds(prize.id) ?? prize.getBoundingClientRect();
     const cover = covers.get(prize.id);
@@ -170,11 +169,11 @@ async function openPrize(prize) {
   location.assign(prize.href);
 }
 
-document.querySelectorAll(".profile-shortcut, .contact-shortcut").forEach(link => {
+document.querySelectorAll(".contact-shortcut").forEach(link => {
   link.addEventListener("click", event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    openPanel(link.hash === "#contact" ? contactDialog : profileDialog, link);
+    openPanel(contactDialog,link);
   });
 });
 panels.forEach(panel => {
@@ -253,10 +252,13 @@ async function grab(prize = target) {
 }
 
 chamber.addEventListener("pointermove", event => {
-  if (event.pointerType !== "mouse" && pointer?.id !== event.pointerId) return;
-  if (pointer?.id === event.pointerId && Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y) >= 12) {
-    pointer.dragged = true;
+  if (event.pointerType !== "mouse") {
+    if (pointer?.id === event.pointerId && Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)>=12) {
+      pointer.dragged = true;
+    }
+    return;
   }
+  cabinet.removeAttribute("data-touch-aim");
   if (frame) cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => {
     frame = 0;
@@ -264,10 +266,12 @@ chamber.addEventListener("pointermove", event => {
   });
 });
 chamber.addEventListener("pointerdown", event => {
+  cabinet.toggleAttribute("data-touch-aim",event.pointerType==="touch");
   if (event.button !== 0 || !event.isPrimary || cycle) return;
-  aimPointer(event);
-  chamber.focus({preventScroll:true});
-  if (event.pointerType !== "mouse") {
+  if (event.pointerType === "mouse") {
+    aimPointer(event);
+    chamber.focus({preventScroll:true});
+  } else {
     pointer = {id:event.pointerId,x:event.clientX,y:event.clientY};
     chamber.setPointerCapture(event.pointerId);
   }
@@ -278,8 +282,10 @@ chamber.addEventListener("pointerup", event => {
   pointer = null;
   if (frame) cancelAnimationFrame(frame);
   frame = 0;
-  aimPointer(event);
-  if (tapped && target) grab();
+  if (tapped) {
+    aimPointer(event);
+    if (target) grab();
+  }
 });
 for (const end of ["pointercancel", "lostpointercapture"]) {
   chamber.addEventListener(end, event => {
@@ -340,7 +346,7 @@ document.addEventListener("keydown", event => {
 });
 
 function setHint() {
-  hint.textContent = touch.matches ? "Drag to aim · Tap a cube to grab" : "Move to aim · Click or press Space to grab";
+  hint.textContent = touch.matches ? "Tap a cube to open its project" : "Click a cube to open its project · Space to grab";
 }
 touch.addEventListener("change", setHint);
 setHint();
@@ -357,6 +363,10 @@ function restoreAim() {
   else renderAim();
 }
 function openLinkedPanel() {
+  if (location.hash==="#about") {
+    location.replace("about.html");
+    return;
+  }
   const panel = panels.find(item => location.hash === "#" + item.id);
   if (!panel?.showModal) return;
   const trigger = cabinet.querySelector('a[href="#' + panel.id + '"]');
@@ -429,20 +439,22 @@ function ready(scene) {
   preparedScene = scene;
   enter.disabled = false;
   entryStatus.textContent = "";
-  if (location.hash || history.state?.arcadeEntered) enter.click();
+  if (location.hash || resuming) enter.click();
 }
 
 enter.addEventListener("click",() => {
   if (entry.hidden) return;
   simulation = preparedScene;
-  const replay = !history.state?.arcadeEntered;
+  const replay = !resuming;
   history.replaceState({...history.state,arcadeEntered:true},"");
+  try { sessionStorage.setItem("project-arcade:entered","yes"); } catch {}
   if (simulation) {
     arriving = replay;
     cabinet.setAttribute("data-rendered","");
     cabinet.toggleAttribute("data-arriving",replay);
     renderAim();
     simulation.start();
+    if (!replay) restoreAim();
   }
   cabinet.inert = false;
   entry.hidden = true;
@@ -455,8 +467,8 @@ if (motion.matches) {
   ready();
 } else {
   loadTimeout = setTimeout(() => ready(),20000);
-  import("./cabinet-3d.mjs?v=after-hours").then(({createCabinet}) => createCabinet(chamber, prizes, {
-    replay:!history.state?.arcadeEntered,
+  import("./cabinet-3d.mjs?v=projects").then(({createCabinet}) => createCabinet(chamber, prizes, {
+    replay:!resuming,
     lost() {
       preparedScene = undefined;
       ready();

@@ -1,17 +1,17 @@
 const main = document.querySelector("main");
 const opening = main.querySelector(".cs-hero");
 const chapterSections = [...main.querySelectorAll(".cs-hero, .cs-section")];
+const decisionGrid = main.querySelector(".cs-decisions-grid");
 
 const showcase = document.createElement("section");
 showcase.className = "showcase";
-showcase.setAttribute("aria-labelledby", "showcase-title");
 showcase.innerHTML = `
-  <h2 id="showcase-title">Design details</h2>
   <div class="showcase-layout">
     <figure class="showcase-panel" id="showcase-panel">
-      <picture></picture><figcaption aria-live="polite"></figcaption>
+      <picture></picture>
+      <figcaption aria-live="polite"><h3></h3><p></p></figcaption>
     </figure>
-    <div class="showcase-list" aria-label="Choose a design detail" role="group"></div>
+    <div class="showcase-list" aria-label="Choose a design decision" role="group"></div>
   </div>
 `;
 const preview = showcase.querySelector("picture");
@@ -19,6 +19,7 @@ const caption = showcase.querySelector("figcaption");
 const detailControls = showcase.querySelector(".showcase-list");
 const illustrations = [...main.querySelectorAll(".cs-decision")].map(decision => ({
   title: decision.querySelector(".cs-decision__title").textContent,
+  description: decision.querySelector(".cs-decision__body"),
   picture: decision.querySelector("picture"),
 })).filter(detail => detail.picture);
 
@@ -27,7 +28,8 @@ function showDetail(index, animate) {
   const image = detail.picture.cloneNode(true);
   image.querySelector("img").loading = "eager";
   preview.replaceChildren(...image.childNodes);
-  caption.textContent = detail.title;
+  caption.querySelector("h3").textContent = detail.title;
+  caption.querySelector("p").replaceChildren(...(detail.description?.cloneNode(true).childNodes ?? []));
   [...detailControls.children].forEach((button, position) => {
     button.setAttribute("aria-pressed", String(index === position));
   });
@@ -48,8 +50,9 @@ illustrations.forEach((detail, index) => {
   button.addEventListener("click", () => showDetail(index, true));
   detailControls.append(button);
 });
-if (illustrations.length) {
-  opening.after(showcase);
+if (decisionGrid && illustrations.length === decisionGrid.querySelectorAll(".cs-decision").length && illustrations.length) {
+  decisionGrid.after(showcase);
+  decisionGrid.hidden = true;
   showDetail(0, false);
 }
 
@@ -62,10 +65,11 @@ consolePanel.innerHTML = `
     <progress aria-label="Reading progress" max="100" value="0"></progress>
   </div>
   <details><summary>Chapters</summary><nav aria-label="Case study chapters"></nav></details>
+  <details><summary>Projects</summary><nav aria-label="Browse projects"></nav></details>
 `;
 
-const chapterMenu = consolePanel.querySelector("details");
-const chapterNav = consolePanel.querySelector("nav");
+const [chapterMenu,projectMenu] = consolePanel.querySelectorAll("details");
+const chapterNav = chapterMenu.querySelector("nav");
 const chapterLabel = consolePanel.querySelector("strong");
 const counter = consolePanel.querySelector(".case-console-line span");
 const progress = consolePanel.querySelector("progress");
@@ -79,12 +83,31 @@ const chapters = chapterSections.map(section => {
 });
 main.after(consolePanel);
 
-chapterMenu.addEventListener("keydown", event => {
-  if (event.key === "Escape" && chapterMenu.open) {
-    chapterMenu.open = false;
-    chapterMenu.querySelector("summary").focus();
-  }
-});
+const projects = [
+  ["cargo","E-Cargo","project__e-cargo.html"],
+  ["backoffice","Backoffice 4.0","project__backoffice.html"],
+  ["uninorte","Uninorte Programs","project__uninorte-pages.html"]
+];
+const projectNav = projectMenu.querySelector("nav");
+for (const [id,name,url] of projects) {
+  const link = document.createElement("a");
+  const current = document.body.dataset.record===id;
+  link.href = current ? "#"+opening.id : url;
+  link.textContent = name;
+  if (current) link.setAttribute("aria-current","page");
+  link.addEventListener("click",() => {projectMenu.open=false;});
+  projectNav.append(link);
+}
+for (const menu of [chapterMenu,projectMenu]) {
+  menu.addEventListener("keydown",event => {
+    if (event.key!=="Escape" || !menu.open) return;
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  });
+  menu.addEventListener("toggle",() => {
+    if (menu.open) (menu===chapterMenu ? projectMenu : chapterMenu).open = false;
+  });
+}
 
 let frame = 0;
 let active;

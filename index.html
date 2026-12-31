@@ -10,9 +10,19 @@
   <meta property="og:url" content="https://jaimemartin-web.github.io/project-arcade/">
   <title>Project Arcade — Jaime Martin</title>
   <link href="media/favicon.svg" rel="icon" type="image/svg+xml">
-  <link rel="stylesheet" href="css/arcade.css?v=after-hours">
-  <script>document.documentElement.classList.add("has-entry")</script>
-  <script src="js/arcade.js?v=after-hours" defer onerror="document.documentElement.classList.remove('has-entry')"></script>
+  <link rel="stylesheet" href="css/arcade.css?v=projects">
+  <script>
+    const arcadeRoot = document.documentElement;
+    arcadeRoot.classList.add("has-entry");
+    let arcadeVisited = false;
+    try { arcadeVisited = sessionStorage.getItem("project-arcade:entered") === "yes"; } catch {}
+    if (arcadeVisited || history.state?.arcadeEntered ||
+        performance.getEntriesByType("navigation")[0]?.type === "back_forward" ||
+        new URLSearchParams(location.search).has("aim") || location.hash === "#machine") {
+      arcadeRoot.setAttribute("data-arcade-resume","");
+    }
+  </script>
+  <script src="js/arcade.js?v=projects" defer onerror="document.documentElement.classList.remove('has-entry')"></script>
 </head>
 <body>
   <a href="#machine" class="skip">Skip to the machine</a>
@@ -21,15 +31,17 @@
       <div class="entry-content">
         <p>Jaime Martin</p>
         <h2 id="entry-title">Welcome to my portfolio</h2>
+        <p class="entry-instructions">Pick up a cube to open a project.</p>
         <button class="entry-button" type="button" disabled>Enter the arcade <span aria-hidden="true">↘</span></button>
         <p class="entry-status" role="status">Preparing the machine…</p>
       </div>
+      <p class="entry-resume" role="status">Returning to the arcade…</p>
     </section>
     <section class="cabinet" id="machine" aria-labelledby="arcade-title">
       <header class="topbar">
         <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">JM</span>Jaime Martin</a>
         <h1 id="arcade-title">Project Arcade</h1>
-        <nav aria-label="Main navigation"><a href="#about" class="profile-shortcut">About</a><a href="#contact" class="contact-shortcut">Contact <span aria-hidden="true">↗</span></a></nav>
+        <nav aria-label="Main navigation"><a href="about.html">About</a><a href="#contact" class="contact-shortcut">Contact <span aria-hidden="true">↗</span></a></nav>
       </header>
       <div class="chamber" aria-describedby="aim-instructions">
           <div class="scenery" aria-hidden="true">
@@ -53,7 +65,7 @@
             </a>
             <a class="prize uninorte" id="uninorte" href="project__uninorte-pages.html" data-title="Uninorte Programs" data-cover="media/uninorte__banner.webp" aria-label="Open Uninorte Programs case study">
               <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
-                <span class="cube-front"><img class="cube-logo cube-symbol" src="media/uninorte-mark.png" width="214" height="235" alt="Universidad del Norte"><strong>Uninorte Programs</strong></span>
+                <span class="cube-front"><img class="cube-logo cube-symbol" src="media/uninorte-mark-white.png" width="214" height="235" alt="Universidad del Norte"><strong>Uninorte Programs</strong></span>
               </span>
             </a>
             <a class="prize gotham" id="gotham-prize" href="#gotham" data-title="Gotham Club" aria-label="Open Gotham Club preview">
@@ -61,7 +73,7 @@
                 <span class="cube-front"><img class="cube-logo" src="media/gotham-club-mark.png" width="452" height="67" alt="Gotham Club"></span>
               </span>
             </a>
-            <a class="prize profile" id="profile" href="#about" data-title="About me" aria-label="Open About me">
+            <a class="prize profile" id="profile" href="about.html" data-title="About me" aria-label="Open About me">
               <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
                 <span class="cube-front"><strong>About me</strong></span>
               </span>
@@ -84,40 +96,6 @@
         <p class="handoff-title"></p>
       </div>
     </div>
-    <dialog class="profile-dialog" id="about" aria-labelledby="about-title">
-      <div class="profile-content">
-      <a class="profile-close" href="#machine" autofocus>Back to the machine <span aria-hidden="true">×</span></a>
-      <div class="about-intro">
-        <h2 id="about-title">Jaime Martin</h2>
-        <p class="profile-role">UX/UI designer with frontend skills</p>
-        <p>I’m curious by nature. That curiosity led me to UX/UI design and frontend development, where I can connect ideas, users and technology to build products that work for people.</p>
-        <p>My approach: functionality before ego.</p>
-      </div>
-      <div class="liner-notes">
-        <details open>
-          <summary>Experience</summary>
-          <dl>
-            <div><dt>Web Designer (Contract) <span class="date">2026 — Present</span></dt><dd>The Art Design Project</dd><dd>UX/UI improvements, responsive design, SEO and performance for an e-commerce platform.</dd></div>
-            <div><dt>UX/UI Designer <time>2024</time></dt><dd>Consware</dd><dd>Designed enterprise logistics software, working with developers and stakeholders to simplify workflows.</dd></div>
-            <div><dt>UX/UI Designer <time>2023</time></dt><dd>Universidad del Norte</dd><dd>Redesigned digital experiences and created scalable templates to improve navigation and mobile usability.</dd></div>
-          </dl>
-        </details>
-        <details>
-          <summary>Education</summary>
-          <dl>
-            <div><dt>Master in UX/UI Design and Web Development <time>2026</time></dt><dd>CEI Madrid, Spain</dd></div>
-            <div><dt>Bachelor’s Degree in Graphic Design <span class="date">2020 — 2023</span></dt><dd>Universidad del Norte, Colombia</dd></div>
-            <div><dt>Certification in UX/UI Design <time>2023</time></dt><dd>Coderhouse · Remote</dd></div>
-          </dl>
-        </details>
-        <details>
-          <summary>Skills</summary>
-          <p>Product thinking, interaction design, design systems, frontend development, responsive design, information architecture, usability and accessibility.</p>
-        </details>
-      </div>
-      <footer class="profile-contact"><a class="contact-shortcut" href="#contact">Let’s get in touch <span aria-hidden="true">↗</span></a></footer>
-      </div>
-    </dialog>
     <dialog class="profile-dialog contact-dialog" id="contact" aria-labelledby="contact-title">
       <div class="profile-content">
         <a class="profile-close" href="#machine" autofocus>Close <span aria-hidden="true">×</span></a>

@@ -23,6 +23,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
 .has-entry .skip{display:none}
 .entry-content{width:min(100%,660px);display:grid;justify-items:start;gap:18px}
 .entry-content>p:first-child{font-weight:700}
+.entry-instructions,.entry-resume{color:var(--muted)}
+.entry-resume{display:none}
+[data-arcade-resume] .entry-content{display:none}
+[data-arcade-resume] .entry-resume{display:block}
 .entry h2{font:800 clamp(2.7rem,8vw,6.4rem)/.94 Bricolage,Georgia,serif;letter-spacing:-.06em;max-width:11ch}
 .entry-button{
   min-height:50px;margin-top:9px;padding:0 18px;border:0;border-radius:7px;
@@ -130,7 +134,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
 .prize.backoffice{--x:32%;--shell:#206744;--shell-dark:#164731;--shell-light:#397e5b;--led:#4de392;--tilt:3deg;--yaw:-21deg;bottom:20%}
 .prize.uninorte{--x:50%;--shell:#941f31;--shell-dark:#691725;--shell-light:#ad3b4a;--led:#ff4c69;--tilt:7deg;--yaw:23deg;bottom:24%}
 .prize.gotham{--x:68%;--shell:#101113;--shell-dark:#0b0c0e;--shell-light:#292c31;--led:#8e94a0;--tilt:-4deg;--yaw:-13deg;bottom:21%}
-.prize.profile{--x:85%;--shell:#293644;--shell-dark:#1d2631;--shell-light:#475667;--led:#8ab8e7;--tilt:-5deg;--yaw:-20deg;bottom:20%}
+.prize.profile{--x:85%;--shell:#67358f;--shell-dark:#3c205b;--shell-light:#9569b5;--led:#d5a4ff;--tilt:-5deg;--yaw:-20deg;bottom:20%}
 .prize.volleyball{--x:76%;--size:clamp(35px,7cqw,93px);--shell:#e9e3d3;--led:#ddb76c;bottom:13%}
 .prize::before{
   content:"";position:absolute;z-index:-1;bottom:-11%;left:-13%;width:126%;height:25%;
@@ -200,6 +204,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
 .cabinet[data-ready] .aim-marker{display:block}
 .cabinet[data-target] .aim-marker{border-style:solid;background:#f9e9ff5c}
 .cabinet[data-phase] .aim-marker,.cabinet[data-arriving] .aim-marker{opacity:0}
+.cabinet[data-touch-aim] .aim-marker{display:none}
+@media(hover:none),(pointer:coarse){
+  .cabinet[data-ready] .aim-marker{display:none}
+  .cabinet[data-ready] .chamber{cursor:auto}
+}
 .arcade-readout{
   position:absolute;z-index:8;pointer-events:none;inset:auto auto max(15px,env(safe-area-inset-bottom,0px)) clamp(14px,3vw,48px);
   max-width:calc(100% - 28px);color:var(--ink);
@@ -231,17 +240,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
 .profile-close span{font-size:1.45rem;line-height:1}
 .profile-content h2{font:800 clamp(2.4rem,8vw,4.6rem)/.94 Bricolage,Georgia,serif;letter-spacing:-.045em}
 .profile-content p{color:var(--muted);margin:12px 0 0;max-width:54ch}
-.profile-content .profile-role{font-weight:700;color:var(--lavender)}
-.liner-notes{margin-top:25px}
-.liner-notes details{border-bottom:1px solid #655372;margin-bottom:7px;padding-bottom:7px}
-.liner-notes summary{min-height:38px;align-content:center;font-weight:700;cursor:pointer}
-.liner-notes dl{margin:2px 0 11px}
-.liner-notes dl div+div{margin-top:11px}
-.liner-notes dt{font-weight:700}
-.liner-notes dd{margin:0;color:var(--muted);font-size:.9rem}
-.liner-notes time,.liner-notes .date{color:var(--muted);font-size:.78rem}
-.profile-contact{margin-top:24px}
-.profile-contact a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:750}.contact-dialog{width:min(500px,calc(100% - 24px))}.contact-dialog .contact-links{margin-top:17px}
+.contact-dialog{width:min(500px,calc(100% - 24px))}.contact-dialog .contact-links{margin-top:17px}
 .contact-links{display:flex;flex-wrap:wrap;gap:5px 15px;margin-top:7px}
 .contact-links a{display:inline-flex;align-items:center;min-height:44px;font-size:.87rem;font-weight:720;text-decoration:underline;text-underline-offset:3px}
 .case-handoff{
