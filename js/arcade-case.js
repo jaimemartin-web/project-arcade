@@ -91,8 +91,7 @@ main.after(consolePanel);
 const projects = [
   ["cargo","E-Cargo","project__e-cargo.html"],
   ["backoffice","Backoffice 4.0","project__backoffice.html"],
-  ["uninorte",text("Uninorte Programs","Programas Uninorte"),"project__uninorte-pages.html"],
-  ["one-match","One Match","project__one-match.html"]
+  ["uninorte",text("Uninorte Programs","Programas Uninorte"),"project__uninorte-pages.html"]
 ];
 const projectNav = projectMenu.querySelector("nav");
 for (const [id,name,url] of projects) {

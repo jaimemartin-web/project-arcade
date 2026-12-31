@@ -365,7 +365,8 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
   const guideForce = new CANNON.Vec3();
   const guideOrigin = new CANNON.Vec3();
   const upright = new CANNON.Vec3(0,1,0), frontward = new CANNON.Vec3(0,0,1);
-  const cubeUp = new CANNON.Vec3(), cubeForward = new CANNON.Vec3();
+  const prizeInverse = new CANNON.Quaternion(), prizeError = new CANNON.Quaternion();
+  const prizeFacing = new THREE.Quaternion();
   const clawUp = new CANNON.Vec3(), clawForward = new CANNON.Vec3();
   const neutralYaw = new CANNON.Quaternion();
   const jawDirection = new CANNON.Vec3();
@@ -558,10 +559,14 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       const cubeBody = body(new CANNON.Sphere(half),isBall ? .64 : 1.85,CUBE,FRAME|CUBE|BALL,
         [x,drop ? 8.6+index*.63 : support+half+.09,depth]);
       if (!isBall) world.removeBody(cubeBody);
-      const angle=[.09,-.11,.09,-.07,-.12,.52][index];
-      cubeBody.quaternion.setFromEuler(0,angle,0);
-      cubeBody.angularFactor.set(.20,1,.20);
-      if (drop) cubeBody.angularVelocity.y=[.16,-.22,.25,-.18,.19][index];
+      const yaw=[.09,-.11,.09,-.07,-.12,.52][index];
+      const lean=[-.066,.047,-.036,.066,.046,0][index];
+      const restRotation = new CANNON.Quaternion().setFromEuler(lean*.65,yaw,lean);
+      cubeBody.quaternion.copy(restRotation);
+      if (drop) {
+        const direction = Math.sign(lean);
+        cubeBody.angularVelocity.set(-direction*(.23+.05*index),direction*.20,direction*(.54-.04*index));
+      }
       let render;
       if (isBall) {
         const skin = new THREE.MeshStandardMaterial({map:volleyballMap,roughness:.58,emissive:0xae8044,emissiveIntensity:0});
@@ -571,7 +576,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
         render = resinPrize(size,colors[index],ledColors[index],decals[index]);
       }
       return {link,cubeBody,size,isBall,...render,lit:0,squash:0,landed:!drop,landTime:Infinity,
-        fallSpeed:0,anchorX:x,anchorZ:depth,angle};
+        fallSpeed:0,anchorX:x,anchorZ:depth,restRotation,lean};
     });
     for(const [unit,z] of (compact ? [[.40,-.34],[.64,-.24],[.51,2.64],[.50,3.42]] : [[.31,1.14],[.69,.87]])) {
       addBall(worldX(unit,z),compact ? .31 : .36,z,compact ? .36 : .41,0);
@@ -849,9 +854,21 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     clawBody.applyForce(guideForce,guideOrigin);
     stabilizeClaw();
     for (const cube of cubes) {
-      if (cube === heldCube) continue;
-      const {cubeBody, anchorX, anchorZ, angle} = cube;
-      if (cubeBody.position.y > 4) continue;
+      const {cubeBody, anchorX, anchorZ} = cube;
+      const held = cube === heldCube;
+      if (!cube.isBall && cube.landed && cubeBody.sleepState !== CANNON.Body.SLEEPING) {
+        // Let contacts roll the prize, then gradually guide its print back into view.
+        cubeBody.quaternion.conjugate(prizeInverse);
+        cube.restRotation.mult(prizeInverse,prizeError);
+        const settled = clamp((cube.landTime-.10)/.65,0,1);
+        const spring = (held ? 14 : 9+27*settled) * (prizeError.w<0 ? -1 : 1);
+        const damping = held ? 2.6 : 2.8+2.4*settled;
+        const {angularVelocity,torque} = cubeBody;
+        torque.x += spring*prizeError.x-damping*angularVelocity.x;
+        torque.y += spring*prizeError.y-damping*angularVelocity.y;
+        torque.z += spring*prizeError.z-damping*angularVelocity.z;
+      }
+      if (held || cubeBody.position.y > 4) continue;
       const xError=anchorX-cubeBody.position.x;
       const zError=anchorZ-cubeBody.position.z;
       if (Math.hypot(xError,zError) < .055 && cubeBody.sleepState === CANNON.Body.SLEEPING) continue;
@@ -860,12 +877,6 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
         clamp(26*zError-7*cubeBody.velocity.z,-31,31)
       );
       cubeBody.applyForce(guideForce,guideOrigin);
-      cubeBody.quaternion.vmult(upright,cubeUp);
-      cubeBody.quaternion.vmult(frontward,cubeForward);
-      const yawOffset=angle-Math.atan2(cubeForward.x,cubeForward.z);
-      cubeBody.torque.x+=-18*cubeUp.z-6*cubeBody.angularVelocity.x;
-      cubeBody.torque.y+=8*Math.atan2(Math.sin(yawOffset),Math.cos(yawOffset))-3*cubeBody.angularVelocity.y;
-      cubeBody.torque.z+=18*cubeUp.x-6*cubeBody.angularVelocity.z;
     }
     for (const {toyBody, anchorX, anchorZ} of toys) {
       if (toyBody.position.y > 3 || toyBody.sleepState === CANNON.Body.SLEEPING) continue;
@@ -1011,6 +1022,9 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
         prize.landed = true;
         prize.landTime = 0;
         body.velocity.y = clamp(-prize.fallSpeed*.13,.86,1.34);
+        const turn = Math.sign(prize.lean)*clamp(-prize.fallSpeed*.12,.24,.85);
+        body.angularVelocity.x -= turn*.52;
+        body.angularVelocity.z += turn;
       }
       accumulator -= FIXED_STEP;
     }
@@ -1043,6 +1057,14 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     cubes.forEach(cube=>{
       cube.object.position.copy(cube.cubeBody.position);
       cube.object.quaternion.copy(cube.cubeBody.quaternion);
+      if (!cube.isBall) {
+        const deviation = prizeFacing.copy(cube.restRotation).angleTo(cube.object.quaternion);
+        const landingTurn = cube.landed ? Math.exp(-Math.max(0,cube.landTime-.10)*2.15) : 1;
+        const gripTurn = cube.squash/.071;
+        const maxTurn = .12+.31*Math.max(landingTurn,gripTurn);
+        if (deviation>maxTurn) cube.object.quaternion.slerp(prizeFacing,1-maxTurn/deviation);
+        if (cube.cubeBody.angularVelocity.lengthSquared()>.0064) lightMoving = true;
+      }
       const target = cube.link.id===selected ? 1 : 0;
       cube.lit += (target-cube.lit)*(1-Math.exp(-dt*(directAim ? 15 : 8)));
       if (Math.abs(cube.lit-target)<.007) cube.lit=target;
