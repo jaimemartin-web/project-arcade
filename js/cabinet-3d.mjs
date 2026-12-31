@@ -534,7 +534,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     }
 
     const positions = compact
-      ? [[.25,-2.86,1.90],[.75,-2.8,1.90],[.205,1.24,.60],[.50,2.38,.44],[.795,1.24,.60],[.86,4.02,.63]]
+      ? [[.25,-2.86,1.90],[.75,-2.8,1.90],[.205,1.24,.60],[.50,2.38,.44],[.795,1.24,.60],[.53,-.43,1.62]]
       : [[.16,-1.3,.89],[.33,.43,.83],[.50,-.88,.98],[.67,.57,.85],[.84,-.98,.72],[.74,2.53,1.02]];
     const composition = Math.min(1,1.72/camera.aspect);
     const baseSize = compact ? clamp(worldX(.82,1.8),.72,1.40) : 1.80;
@@ -544,9 +544,9 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       const x=worldX(.5+(unit-.5)*composition,z);
       const near = compact && index>=2;
       const isBall = link.id==="volleyball-prize";
-      const size = isBall ? (compact ? .60 : .95) : near ? baseSize*.84 : baseSize;
+      const size = isBall ? (compact ? .67 : .95) : near ? baseSize*.84 : baseSize;
       const r=size*.255;
-      for(const across of [-1,1]) for(const front of (isBall ? [-1] : [-1,1])) {
+      for(const across of [-1,1]) for(const front of [-1,1]) {
         const px=x+across*size*.30, pz=z+front*size*.30;
         addBall(px,support-r,pz,r,0);
         if (compact && index < 2) {
