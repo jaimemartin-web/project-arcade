@@ -56,7 +56,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
 }
 .cabinet{
   --claw-x:50%;--aim-y:61%;--rest-wire:clamp(65px,13dvh,118px);
-  --wire-length:calc(var(--rest-wire) + var(--depth-offset,0px));
+  --wire-length:var(--drag-wire,calc(var(--rest-wire) + var(--depth-offset,0px)));
   --claw-size:clamp(65px,min(10cqw,17dvh),143px);
   min-width:0;height:100svh;height:100dvh;position:relative;
   isolation:isolate;background:var(--paper);color:var(--ink);

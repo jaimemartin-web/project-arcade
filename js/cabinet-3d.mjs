@@ -344,6 +344,9 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
   const jawDirection = new CANNON.Vec3(), jawInCube = new CANNON.Vec3();
   const temp = new THREE.Vector3();
   const aimWorld = new THREE.Vector3();
+  const dragRay = new THREE.Raycaster();
+  const dragNdc = new THREE.Vector2();
+  let dragHeight = 0;
   const dummy = new THREE.Object3D();
   const responsive = { compact: null, width: 0, height: 0 };
   let roomGroup, world, cableJoint, trolley, clawBody, ballMesh, halfWidth, farZ, nearZ;
@@ -351,6 +354,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
   let selected = null;
   let pose = {x:.5,y:.54};
   let directAim = false;
+  let clawDrag;
   let task, joint, heldCube, heldRest, handle = 0, last = 0, activeUntil = 0, dead = false;
   let accumulator = 0;
   let quietTime = 0;
@@ -631,9 +635,21 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       const candidate = cubes.find(prize=>prize.link.id===selected);
       const center = candidate?.cubeBody.position;
       if (center) aimWorld.z = THREE.MathUtils.lerp(aimWorld.z,center.z,.68);
-      const perUnit = temp.set(1,RAIL_HEIGHT-3.36,aimWorld.z).project(camera).x;
-      aimX = (pose.x*2-1)/perUnit;
-      if (center) aimX = THREE.MathUtils.lerp(aimX,center.x,.26);
+      if (clawDrag) {
+        const approach = THREE.MathUtils.smoothstep(pose.y,.43,.68);
+        aimWorld.z = THREE.MathUtils.lerp(clawDrag.depth,aimWorld.z,approach);
+        dragNdc.set(clawDrag.x*2-1,1-clawDrag.y*2);
+        dragRay.setFromCamera(dragNdc,camera);
+        const {origin,direction} = dragRay.ray;
+        const distance = (aimWorld.z-origin.z)/direction.z;
+        aimX = origin.x+direction.x*distance;
+        const minimum = candidate ? Math.max(2.92,center.y+candidate.size*.5+1.16) : 2.92;
+        dragHeight = clamp(origin.y+direction.y*distance+.46,minimum,RAIL_HEIGHT-1.12);
+      } else {
+        const perUnit = temp.set(1,RAIL_HEIGHT-3.36,aimWorld.z).project(camera).x;
+        aimX = (pose.x*2-1)/perUnit;
+        if (center) aimX = THREE.MathUtils.lerp(aimX,center.x,.26);
+      }
     }
     aimWorld.x = clamp(aimX,-halfWidth+.35,halfWidth-.35);
   }
@@ -717,9 +733,15 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     let length = 3.14+pose.y*.30-EYELET_HEIGHT;
     let maxSpeed = 5;
     let jawAngle = REST_JAW;
+    if (clawDrag && !task && !joint) {
+      length = trolley.position.y-dragHeight-EYELET_HEIGHT;
+      maxSpeed = 7;
+      jawAngle = .18;
+    }
     if (task) {
       task.elapsed += dt;
       const {stage,elapsed} = task;
+      if (stage === "align") length = task.startLength;
       const gap = Math.hypot(clawBody.position.x-goalX,clawBody.position.z-goalZ);
       if (stage === "align" && ((elapsed >= .16 && gap < .28) || elapsed > .85)) {
         task.stage = "lower";
@@ -818,7 +840,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       toyBody.applyForce(guideForce,guideOrigin);
     }
     const remaining = length-cableJoint.distance;
-    const acceleration = heldCube ? 8.5 : 12.5;
+    const acceleration = heldCube ? 8.5 : clawDrag ? 23 : 12.5;
     const speed = Math.sign(remaining)*Math.min(maxSpeed,Math.sqrt(2*acceleration*Math.abs(remaining)));
     winchSpeed += clamp(speed-winchSpeed,-acceleration*dt,acceleration*dt);
     const payout = winchSpeed*dt;
@@ -845,14 +867,13 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     }
   }
 
-  function prizeBounds(cube) {
-    const half = cube.size/2;
-    cube.object.updateMatrixWorld(true);
+  function projectedBounds(object,halfWidth,bottomY,topY,halfDepth) {
+    object.updateMatrixWorld(true);
     let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
-    for (const x of [-half,half]) {
-      for (const y of [-half,half]) {
-        for (const z of [-half,half]) {
-          temp.set(x,y,z).applyMatrix4(cube.object.matrixWorld).project(camera);
+    for (const x of [-halfWidth,halfWidth]) {
+      for (const y of [bottomY,topY]) {
+        for (const z of [-halfDepth,halfDepth]) {
+          temp.set(x,y,z).applyMatrix4(object.matrixWorld).project(camera);
           left=Math.min(left,temp.x); right=Math.max(right,temp.x);
           top=Math.min(top,-temp.y); bottom=Math.max(bottom,-temp.y);
         }
@@ -860,6 +881,11 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     }
     const width = responsive.width/2, height = responsive.height/2;
     return {left:(left+1)*width,top:(top+1)*height,width:(right-left)*width,height:(bottom-top)*height};
+  }
+
+  function prizeBounds(cube) {
+    const half = cube.size/2;
+    return projectedBounds(cube.object,half,-half,half,half);
   }
 
   function projectLink(cube) {
@@ -1016,6 +1042,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
   }
 
   function cancel(resolve=true) {
+    clawDrag = undefined;
     if (joint) {
       joint.forEach(hinge=>world.removeConstraint(hinge));
       joint = null;
@@ -1065,6 +1092,12 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       const prize = cubes.find(item => item.link.id===id);
       if (prize) return prizeBounds(prize);
     },
+    clawHandle() {
+      if (!started || dead || parkingProgress<1) return;
+      const bounds = projectedBounds(rig,.93,-1.52,.48,.63);
+      temp.set(0,-.46,0).applyMatrix4(rig.matrixWorld).project(camera);
+      return {...bounds,x:(temp.x+1)*responsive.width/2,y:(1-temp.y)*responsive.height/2,depth:rig.position.z};
+    },
     dispose() {
       dead = true;
       cancelAnimationFrame(handle);
@@ -1073,13 +1106,13 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       renderer.dispose();
       canvas.remove();
     },
-    aim(point,id,fromTouch) {pose=point;selected=id;directAim=fromTouch;quietTime=0;wake(150);},
+    aim(point,id,fromTouch,drag) {pose=point;selected=id;directAim=fromTouch;clawDrag=drag;quietTime=0;wake(150);},
     pick(id, phase) {
       cancel();
       updateAim();
       const cube=cubes.find(item=>item.link.id===id);
       return new Promise(finish=>{
-        task={cube,phase,finish,stage:"align",elapsed:0};
+        task={cube,phase,finish,stage:"align",elapsed:0,startLength:cableJoint.distance};
         wake(1500);
       });
     },
