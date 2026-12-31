@@ -20,8 +20,6 @@ const handoffCover = handoff.querySelector(".handoff-cover");
 const handoffTitle = handoff.querySelector(".handoff-title");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const touch = matchMedia("(pointer: coarse)");
-const spherePreview = new URLSearchParams(location.search).get("shape")==="sphere";
-const prizeNoun = spherePreview ? "prize" : "cube";
 const resuming = document.documentElement.hasAttribute("data-arcade-resume");
 const room = { left: .08, right: .92, back: .35, front: .88 };
 let position = { x: .50, y: .54 };
@@ -37,8 +35,6 @@ let captureMotion;
 let prizePanel;
 const covers = new Map();
 cabinet.inert = true;
-cabinet.toggleAttribute("data-sphere-preview",spherePreview);
-if (spherePreview) entry.querySelector(".entry-instructions").textContent = "Pick up a prize to open a project.";
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -56,7 +52,7 @@ function renderAim(announce = false, clawDrag) {
     const card = (simulation ? prize : prize.querySelector(".cube-front")).getBoundingClientRect();
     if (x<card.left-padding || x>card.right+padding || y<card.top-padding || y>card.bottom+padding) continue;
     const distance = Math.hypot((x-card.left)/card.width-.5,(y-card.top)/card.height-.5);
-    if (distance >= closest) continue;
+    if (distance>=closest || distance>.5+padding/Math.min(card.width,card.height)) continue;
     closest = distance;
     target = prize;
   }
@@ -75,10 +71,10 @@ function renderAim(announce = false, clawDrag) {
       cabinet.style.removeProperty("--drag-wire");
     }
   }
-  const aimedTitle = target ? (clawDrag ? "Release to grab " : "")+target.dataset.title : "Find a "+prizeNoun;
+  const aimedTitle = target ? (clawDrag ? "Release to grab " : "")+target.dataset.title : "Find a prize";
   readout.textContent = arriving ? "Prizes incoming…" : aimedTitle;
   if (announce && previous !== target) {
-    status.textContent = target ? "Aiming at " + target.dataset.title : "No " + prizeNoun + " in reach";
+    status.textContent = target ? "Aiming at " + target.dataset.title : "No prize in reach";
   }
 }
 
@@ -119,7 +115,7 @@ function touchHandle(event) {
     handle = {left,top,width:rect.width,height:rect.height,
       x:left+rect.width*.5,y:top+rect.height*.46};
   }
-  const padding = 14;
+  const padding = 19;
   if (!handle || x<handle.left-padding || x>handle.left+handle.width+padding ||
       y<handle.top-padding || y>handle.top+handle.height+padding) return null;
   return {dx:(handle.x-x)/chamberRect.width,dy:(handle.y-y)/chamberRect.height,depth:handle.depth};
@@ -252,7 +248,7 @@ async function grab(prize = target) {
     }
     reset();
     readout.textContent = "Missed! Try again";
-    status.textContent = "The claw came back empty. Aim at a " + prizeNoun + " and try again.";
+    status.textContent = "The claw came back empty. Aim at a prize and try again.";
     return;
   }
 
@@ -289,7 +285,7 @@ async function grab(prize = target) {
   }
   reset();
   readout.textContent = "Missed! Try again";
-  status.textContent = "The claw came back empty. Aim at a " + prizeNoun + " and try again.";
+  status.textContent = "The claw came back empty. Aim at a prize and try again.";
 }
 
 chamber.addEventListener("pointermove", event => {
@@ -297,7 +293,7 @@ chamber.addEventListener("pointermove", event => {
     cabinet.removeAttribute("data-touch-aim");
   } else {
     if (pointer?.id !== event.pointerId) return;
-    if (!pointer.dragged && Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)<(pointer.handle ? 5 : 12)) return;
+    if (!pointer.dragged && Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)<(pointer.handle ? 3 : 12)) return;
     pointer.dragged = true;
   }
   if (frame) cancelAnimationFrame(frame);
@@ -320,7 +316,7 @@ chamber.addEventListener("pointerdown", event => {
 chamber.addEventListener("pointerup", event => {
   if (event.pointerId !== pointer?.id) return;
   const distance = Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y);
-  const releasedClaw = pointer.handle && (pointer.dragged || distance>=5);
+  const releasedClaw = pointer.handle && (pointer.dragged || distance>=3);
   const tapped = !pointer.dragged && distance<12;
   pointer = null;
   if (frame) cancelAnimationFrame(frame);
@@ -391,8 +387,8 @@ document.addEventListener("keydown", event => {
 });
 
 function setHint() {
-  hint.textContent = touch.matches ? `Drag the claw · Release over a ${prizeNoun}`
-    : `Click a ${prizeNoun} to open its project · Space to grab`;
+  hint.textContent = touch.matches ? "Drag the claw · Release over a prize"
+    : "Click a prize to open its project · Space to grab";
 }
 touch.addEventListener("change", setHint);
 setHint();
@@ -513,9 +509,8 @@ if (motion.matches) {
   ready();
 } else {
   loadTimeout = setTimeout(() => ready(),20000);
-  import("./cabinet-3d.mjs?v=claw-handle").then(({createCabinet}) => createCabinet(chamber, prizes, {
+  import("./cabinet-3d.mjs?v=purple-mesh").then(({createCabinet}) => createCabinet(chamber, prizes, {
     replay:!resuming,
-    spherePreview,
     lost() {
       preparedScene = undefined;
       ready();

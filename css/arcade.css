@@ -70,13 +70,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
 .topbar a:focus-visible{outline-color:var(--lavender)}
 .scenery,.glass{position:absolute;inset:0;pointer-events:none}
 .scenery{
-  background:radial-gradient(ellipse at 77% 37%,#66486d,transparent 67%),
-    radial-gradient(ellipse at 26% 70%,#493559,transparent 58%),
-    linear-gradient(127deg,#181320,#322541 48%,#1d1729);
+  background:radial-gradient(ellipse at 68% 34%,#8a729a,transparent 68%),
+    radial-gradient(ellipse at 26% 70%,#4f3d69,transparent 59%),
+    linear-gradient(127deg,#251b34,#594369 49%,#2a1e3a);
 }
 .back-grid{
-  position:absolute;inset:0;opacity:.65;
-  background:repeating-linear-gradient(0deg,#f9ddff10 0 1px,transparent 1px 3px,#0e091614 3px 4px);
+  position:absolute;inset:0;
+  background:linear-gradient(90deg,#22173152 1px,#e7d6fa16 2px,transparent 3px),
+    linear-gradient(0deg,#271a3455 1px,#e7d6fa18 2px,transparent 3px);
+  background-size:16px 16px;
 }
 .glass{
   z-index:7;
@@ -125,37 +127,26 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
 }
 .prizes{position:absolute;inset:0;z-index:4;pointer-events:none}
 .prize{
-  --size:clamp(76px,min(16cqw,24dvh),204px);--half:calc(var(--size) / 2);
-  --shell:#ad5528;--shell-dark:#74391e;--shell-light:#bc663c;--led:#ff8742;
-  --tilt:-7deg;--yaw:21deg;--pitch:-17deg;--x:15%;
+  --size:clamp(76px,min(16cqw,24dvh),204px);
+  --shell:#ad5528;--shell-dark:#74391e;--led:#ff8742;--x:15%;
   position:absolute;left:var(--x);bottom:23%;width:var(--size);aspect-ratio:1;
   transform:translateX(-50%);outline-offset:10px!important;touch-action:manipulation;pointer-events:auto;
 }
-.prize.backoffice{--x:32%;--shell:#206744;--shell-dark:#164731;--shell-light:#397e5b;--led:#4de392;--tilt:3deg;--yaw:-21deg;bottom:20%}
-.prize.uninorte{--x:50%;--shell:#941f31;--shell-dark:#691725;--shell-light:#ad3b4a;--led:#ff4c69;--tilt:7deg;--yaw:23deg;bottom:24%}
-.prize.gotham{--x:68%;--shell:#101113;--shell-dark:#0b0c0e;--shell-light:#292c31;--led:#8e94a0;--tilt:-4deg;--yaw:-13deg;bottom:21%}
-.prize.profile{--x:85%;--shell:#67358f;--shell-dark:#3c205b;--shell-light:#9569b5;--led:#d5a4ff;--tilt:-5deg;--yaw:-20deg;bottom:20%}
+.prize.backoffice{--x:32%;--shell:#206744;--shell-dark:#164731;--led:#4de392;bottom:20%}
+.prize.uninorte{--x:50%;--shell:#941f31;--shell-dark:#691725;--led:#ff4c69;bottom:24%}
+.prize.gotham{--x:68%;--shell:#101113;--shell-dark:#0b0c0e;--led:#8e94a0;bottom:21%}
+.prize.profile{--x:85%;--shell:#67358f;--shell-dark:#3c205b;--led:#d5a4ff;bottom:20%}
 .prize.volleyball{--x:76%;--size:clamp(35px,7cqw,93px);--shell:#e9e3d3;--led:#ddb76c;bottom:13%}
 .prize::before{
   content:"";position:absolute;z-index:-1;bottom:-11%;left:-13%;width:126%;height:25%;
   background:#4c397a80;border-radius:50%;filter:blur(9px);
 }
-.cube{
-  display:block;position:absolute;inset:0;transform-style:preserve-3d;
-  transform:perspective(920px) translateZ(calc(-1 * var(--half))) rotateX(var(--pitch)) rotateY(var(--yaw)) rotateZ(var(--tilt));
-  transition:transform .4s var(--ease);
-}
-.cube>span{
-  position:absolute;inset:0;border-radius:3%;border:1px solid #ffffff28;backface-visibility:hidden;
-  box-shadow:inset 0 -6px 21px #171c2226;
-}
-.cube-top{transform:rotateX(90deg) translateZ(var(--half));background:linear-gradient(145deg,#fff2d247,transparent 60%),var(--shell-light)}
-.cube-left{transform:rotateY(-90deg) translateZ(var(--half));background:linear-gradient(150deg,#dce6c648,transparent 55%),var(--shell-dark)}
-.cube-right{transform:rotateY(90deg) translateZ(var(--half));background:linear-gradient(130deg,#f7e6c449,transparent 55%),var(--shell-dark)}
+.cube{display:block;position:absolute;inset:0}
 .cube-front{
-  transform:translateZ(var(--half));display:grid;place-items:center;padding:10%;
-  background:linear-gradient(134deg,#fff5db55 1%,transparent 39%,#121d2426 96%),var(--shell);
-  color:#f6edda;text-align:center;
+  position:absolute;inset:0;display:grid;place-items:center;padding:18%;
+  border-radius:50%;border:1px solid #ffffff28;
+  background:radial-gradient(circle at 33% 24%,#ffffff44,var(--shell) 47%,var(--shell-dark) 94%);
+  color:#f6edda;text-align:center;box-shadow:inset 0 -6px 21px #171c2226;
 }
 .cube-front strong{font:800 clamp(.85rem,2.5cqw,2.05rem)/.97 Bricolage,Georgia,serif;letter-spacing:-.04em}
 .cube-logo{display:block;width:72%;height:auto}
@@ -163,17 +154,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
 .cube-front:has(strong:nth-child(2)){align-content:center;gap:11%}
 .prize:is(.backoffice,.uninorte) .cube-front strong{font:700 var(--project-cube-type,clamp(.65rem,1.7cqw,1.2rem))/1.05 Geist,system-ui,sans-serif;letter-spacing:normal}
 .profile .cube-front strong{font-size:clamp(1rem,3.5cqw,2.45rem)}
-.volleyball .cube{transform:none}
 .volleyball .volleyball-face{
-  transform:none;border-radius:50%;
   background:radial-gradient(circle at 32% 24%,#ffffff8a,transparent 45%),
     conic-gradient(from 30deg,#ddae51 0deg 73deg,#f3ead4 73deg 143deg,#263f5f 143deg 241deg,#f3ead4 241deg);
-}
-.cabinet[data-sphere-preview]:not([data-rendered]) .prize:not(.volleyball) .cube{transform:none}
-.cabinet[data-sphere-preview]:not([data-rendered]) .prize:not(.volleyball) .cube>span:not(.cube-front){display:none}
-.cabinet[data-sphere-preview]:not([data-rendered]) .prize:not(.volleyball) .cube-front{
-  transform:none;border-radius:50%;padding:18%;
-  background:radial-gradient(circle at 33% 24%,#ffffff44,var(--shell) 47%,var(--shell-dark) 94%);
 }
 .cabinet-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
 .cabinet[data-rendered] .cabinet-canvas{visibility:visible}
@@ -194,7 +177,6 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
 .cube-front{isolation:isolate}
 .prize[data-selected] .cube-front::after,.prize:focus-visible .cube-front::after{opacity:1}
 .prize[data-lifted]{z-index:6;transform:translate(-50%,var(--lift,0px));transition:transform .47s var(--ease)}
-.prize[data-lifted] .cube{transform:perspective(920px) translateZ(calc(-1 * var(--half))) rotateX(-8deg) rotateY(0)}
 .prize[data-lifted]::before{opacity:0}
 .aim-marker{
   position:absolute;pointer-events:none;z-index:6;display:none;top:var(--aim-y);left:var(--claw-x);

@@ -93,13 +93,13 @@ function backdropTexture() {
   canvas.height=1024;
   const ctx=canvas.getContext("2d");
   const fluid=ctx.createLinearGradient(60,100,1490,920);
-  fluid.addColorStop(0,"#181320");
-  fluid.addColorStop(.40,"#2c213a");
-  fluid.addColorStop(.69,"#382744");
-  fluid.addColorStop(1,"#1d1729");
+  fluid.addColorStop(0,"#251b34");
+  fluid.addColorStop(.40,"#4a365f");
+  fluid.addColorStop(.69,"#594369");
+  fluid.addColorStop(1,"#2a1e3a");
   ctx.fillStyle=fluid;
   ctx.fillRect(0,0,1536,1024);
-  for (const [x,y,r,color] of [[1170,372,750,"#66486d"],[316,778,650,"#3f2f53"],[630,426,510,"#4d3858"]]) {
+  for (const [x,y,r,color] of [[1050,342,790,"#8a729a"],[275,770,550,"#4f3d69"],[620,305,540,"#6c547f"]]) {
     const glow=ctx.createRadialGradient(x,y,0,x,y,r);
     glow.addColorStop(0,color);
     glow.addColorStop(1,color+"00");
@@ -107,13 +107,27 @@ function backdropTexture() {
     ctx.fillRect(0,0,1536,1024);
   }
   const rng=random(214);
-  for(let row=0;row<1024;row++) {
-    ctx.fillStyle=rng()>.48?"#ebccff08":"#0d081609";
-    ctx.fillRect(0,row,1536,1);
-    for(let stroke=0;stroke<17;stroke++) {
-      ctx.fillStyle=rng()>.5?"#f7dcff0b":"#0c091510";
-      ctx.fillRect(rng()*1536,row,20+rng()*175,1);
-    }
+  for(let i=0;i<21000;i++){
+    const x=rng()*1536, y=rng()*1024;
+    ctx.fillStyle=i%2 ? "#efdcff19" : "#180b2c1d";
+    ctx.fillRect(x,y,1+rng()*2,1+rng()*2);
+  }
+  const spacing = 18;
+  for(let x=0;x<1536;x+=spacing){
+    ctx.fillStyle = "#22173152";
+    ctx.fillRect(x,0,1.15,1024);
+    ctx.fillStyle = "#e7d6fa16";
+    ctx.fillRect(x+1.5,0,1,1024);
+  }
+  for(let y=0;y<1024;y+=spacing){
+    ctx.fillStyle = "#271a3455";
+    ctx.fillRect(0,y,1536,1.15);
+    ctx.fillStyle = "#e7d6fa18";
+    ctx.fillRect(0,y+1.5,1536,1);
+  }
+  ctx.fillStyle = "#e7d6fa22";
+  for(let y=0;y<1024;y+=spacing) for(let x=0;x<1536;x+=spacing){
+    ctx.fillRect(x+1,y+1,1.1,1.1);
   }
   const map=new THREE.CanvasTexture(canvas);
   map.colorSpace=THREE.SRGBColorSpace;
@@ -177,7 +191,7 @@ function volleyballTexture() {
   return map;
 }
 
-export async function createCabinet(chamber, links, { lost, settled, replay = true, spherePreview = false } = {}) {
+export async function createCabinet(chamber, links, { lost, settled, replay = true } = {}) {
   const canvas = document.createElement("canvas");
   canvas.className = "cabinet-canvas";
   canvas.setAttribute("aria-hidden", "true");
@@ -189,7 +203,8 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.transmissionResolutionScale = .60;
   const scene = new THREE.Scene();
-  scene.background = backdropTexture();
+  const backdrop = backdropTexture();
+  scene.background = backdrop;
   const reflection = lightbox(renderer);
   scene.environment = reflection.texture;
   scene.environmentIntensity = .68;
@@ -341,7 +356,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
   const cubeUp = new CANNON.Vec3(), cubeForward = new CANNON.Vec3();
   const clawUp = new CANNON.Vec3(), clawForward = new CANNON.Vec3();
   const neutralYaw = new CANNON.Quaternion();
-  const jawDirection = new CANNON.Vec3(), jawInCube = new CANNON.Vec3();
+  const jawDirection = new CANNON.Vec3();
   const temp = new THREE.Vector3();
   const aimWorld = new THREE.Vector3();
   const dragRay = new THREE.Raycaster();
@@ -411,7 +426,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     return (unit-.5) * 2 * effectiveDistance * Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) * camera.aspect;
   }
 
-  function resinPrize(size,color,light,map,round) {
+  function resinPrize(size,color,light,map) {
     const object = new THREE.Group();
     roomGroup.add(object);
     const pigment = new THREE.Color(color);
@@ -426,23 +441,18 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     const print = new THREE.MeshBasicMaterial({map,transparent:true,alphaTest:.025,
       depthWrite:false,toneMapped:false});
     const inset = size*.80;
-    const prizeGeometry = (diameter,radius) => round ? new THREE.SphereGeometry(diameter/2,32,24)
-      : new RoundedBoxGeometry(diameter,diameter,diameter,5,radius);
-    mesh(prizeGeometry(inset,size*.12),core,object);
-    const shell = mesh(prizeGeometry(size,size*.103),resin,object);
+    mesh(new THREE.SphereGeometry(inset*.5,32,24),core,object);
+    const shell = mesh(new THREE.SphereGeometry(size*.5,32,24),resin,object);
     shell.castShadow = false;
-    const labelGeometry = round ? new THREE.PlaneGeometry(size*.79,size*.79,18,18)
-      : new THREE.PlaneGeometry(size,size);
-    if (round) {
-      const vertices = labelGeometry.attributes.position;
-      const radiusSquared = (size*.503)**2;
-      for(let i=0;i<vertices.count;i++){
-        const distanceSquared = vertices.getX(i)**2+vertices.getY(i)**2;
-        vertices.setZ(i,Math.sqrt(Math.max(.0025*radiusSquared,radiusSquared-distanceSquared)));
-      }
-      labelGeometry.computeBoundingSphere();
+    const labelGeometry = new THREE.PlaneGeometry(size*.79,size*.79,18,18);
+    const vertices = labelGeometry.attributes.position;
+    const radiusSquared = (size*.503)**2;
+    for(let i=0;i<vertices.count;i++){
+      const distanceSquared = vertices.getX(i)**2+vertices.getY(i)**2;
+      vertices.setZ(i,Math.sqrt(Math.max(.0025*radiusSquared,radiusSquared-distanceSquared)));
     }
-    const label = mesh(labelGeometry,print,object,0,0,round ? 0 : size*.502);
+    labelGeometry.computeBoundingSphere();
+    const label = mesh(labelGeometry,print,object);
     label.castShadow = label.receiveShadow = false;
     return {object,innerLight:core,materials:[resin,core,print]};
   }
@@ -521,7 +531,6 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       const x=worldX(.5+(unit-.5)*composition,z);
       const near = compact && index>=2;
       const isBall = link.id==="volleyball-prize";
-      const round = isBall || spherePreview;
       const size = isBall ? (compact ? .67 : .95) : near ? baseSize*.71 : baseSize;
       const r=size*.255;
       for(const across of [-1,1]) for(const front of (isBall ? [-1] : [-1,1])) {
@@ -534,8 +543,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       }
       const half = size/2;
       const drop = arriving && !isBall;
-      const shape = round ? new CANNON.Sphere(half) : new CANNON.Box(new CANNON.Vec3(half,half,half));
-      const cubeBody = body(shape,isBall ? .64 : 1.85,CUBE,FRAME|CUBE|BALL,
+      const cubeBody = body(new CANNON.Sphere(half),isBall ? .64 : 1.85,CUBE,FRAME|CUBE|BALL,
         [x,drop ? 8.6+index*.63 : support+half+.09,z]);
       if (!isBall) world.removeBody(cubeBody);
       const angle=[.13,-.22,.15,-.14,-.23,.52][index];
@@ -548,9 +556,9 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
         const object = mesh(new THREE.SphereGeometry(half,28,20),skin,roomGroup);
         render = {object,innerLight:skin,materials:[skin]};
       } else {
-        render = resinPrize(size,colors[index],ledColors[index],decals[index],round);
+        render = resinPrize(size,colors[index],ledColors[index],decals[index]);
       }
-      return {link,cubeBody,size,isBall,round,...render,lit:0,squash:0,landed:!drop,landTime:Infinity,
+      return {link,cubeBody,size,isBall,...render,lit:0,squash:0,landed:!drop,landTime:Infinity,
         fallSpeed:0,anchorX:x,anchorZ:z,angle};
     });
     for(const [unit,z] of (compact ? [[.40,-.34],[.64,-.24],[.51,2.64],[.50,3.42]] : [[.31,1.14],[.69,.87]])) {
@@ -612,6 +620,9 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     setRenderQuality(false);
     renderer.setSize(width,height,false);
     camera.aspect = width/height;
+    const textureAspect = backdrop.image.width/backdrop.image.height;
+    backdrop.repeat.set(Math.min(1,camera.aspect/textureAspect),Math.min(1,textureAspect/camera.aspect));
+    backdrop.offset.set((1-backdrop.repeat.x)*.5,(1-backdrop.repeat.y)*.5);
     camera.position.set(0,compact ? 2.66 : 2.63,compact ? 12.7 : 13.3);
     camera.lookAt(0,compact ? 3.35 : 3.55,-.4);
     camera.updateProjectionMatrix();
@@ -634,18 +645,23 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     if (directAim) {
       const candidate = cubes.find(prize=>prize.link.id===selected);
       const center = candidate?.cubeBody.position;
-      if (center) aimWorld.z = THREE.MathUtils.lerp(aimWorld.z,center.z,.68);
       if (clawDrag) {
-        const approach = THREE.MathUtils.smoothstep(pose.y,.43,.68);
-        aimWorld.z = THREE.MathUtils.lerp(clawDrag.depth,aimWorld.z,approach);
+        aimWorld.z = clawDrag.depth;
         dragNdc.set(clawDrag.x*2-1,1-clawDrag.y*2);
         dragRay.setFromCamera(dragNdc,camera);
         const {origin,direction} = dragRay.ray;
         const distance = (aimWorld.z-origin.z)/direction.z;
         aimX = origin.x+direction.x*distance;
-        const minimum = candidate ? Math.max(2.92,center.y+candidate.size*.5+1.16) : 2.92;
+        let minimum = 2.92;
+        for (const prize of cubes) {
+          const position = prize.cubeBody.position;
+          const gap = Math.hypot(position.x-aimX,position.z-aimWorld.z);
+          const clearance = 1-THREE.MathUtils.smoothstep(gap,prize.size*.42,prize.size*.82+.55);
+          minimum = Math.max(minimum,2.92+clearance*Math.max(0,position.y+prize.size*.5+1.18-2.92));
+        }
         dragHeight = clamp(origin.y+direction.y*distance+.46,minimum,RAIL_HEIGHT-1.12);
       } else {
+        if (center) aimWorld.z = THREE.MathUtils.lerp(aimWorld.z,center.z,.68);
         const perUnit = temp.set(1,RAIL_HEIGHT-3.36,aimWorld.z).project(camera).x;
         aimX = (pose.x*2-1)/perUnit;
         if (center) aimX = THREE.MathUtils.lerp(aimX,center.x,.26);
@@ -706,8 +722,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     const {position} = cube.cubeBody;
     jawDirection.set(Math.cos(azimuth),0,-Math.sin(azimuth));
     clawBody.quaternion.vmult(jawDirection,jawDirection);
-    cube.cubeBody.vectorToLocalFrame(jawDirection,jawInCube);
-    const radius = cube.size*.5/(cube.round ? 1 : Math.max(Math.abs(jawInCube.x),Math.abs(jawInCube.z),.7));
+    const radius = cube.size*.5;
     const offset = (position.x-clawBody.position.x)*jawDirection.x +
       (position.z-clawBody.position.z)*jawDirection.z;
     return clamp(Math.asin(clamp((radius+offset-.255)/1.17,-1,1))-.35,EMPTY_JAW,OPEN_JAW);
@@ -733,9 +748,11 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     let length = 3.14+pose.y*.30-EYELET_HEIGHT;
     let maxSpeed = 5;
     let jawAngle = REST_JAW;
-    if (clawDrag && !task && !joint) {
-      length = trolley.position.y-dragHeight-EYELET_HEIGHT;
-      maxSpeed = 7;
+    const heldByFinger = Boolean(clawDrag && !task && !joint);
+    if (heldByFinger) {
+      length = Math.hypot(trolley.position.x-goalX,trolley.position.z-goalZ,
+        trolley.position.y-dragHeight-EYELET_HEIGHT);
+      maxSpeed = 9;
       jawAngle = .18;
     }
     if (task) {
@@ -792,11 +809,11 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     const blend = 1-Math.exp(-dt*11);
     const nextX = clamp(goalX,-halfWidth+.3,halfWidth-.3);
     const following = directAim && !task && !joint;
-    const xLimit = following ? 9 : 7;
+    const xLimit = heldByFinger ? 11 : following ? 9 : 7;
     const zLimit = following ? 7 : 5.5;
-    const xAcceleration = (following ? 48 : 35)*dt;
+    const xAcceleration = (heldByFinger ? 68 : following ? 48 : 35)*dt;
     const zAcceleration = (following ? 42 : 30)*dt;
-    const response = following ? 10 : 7;
+    const response = heldByFinger ? 15 : following ? 10 : 7;
     const xSpeed = clamp((nextX-trolley.position.x)*response,-xLimit,xLimit);
     const zSpeed = clamp((goalZ-trolley.position.z)*response,-zLimit,zLimit);
     trolley.velocity.x += clamp(xSpeed-trolley.velocity.x,-xAcceleration,xAcceleration);
@@ -808,10 +825,19 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     const excessRise = clawBody.position.y-idleHeight-.24;
     const snub = !task && !joint && excessRise > 0
       ? -22*excessRise-4*Math.max(0,clawBody.velocity.y) : 0;
-    guideForce.set(
-      centering*(trolley.position.x-clawBody.position.x)-damping*clawBody.velocity.x, snub,
-      centering*(trolley.position.z-clawBody.position.z)-damping*clawBody.velocity.z
-    );
+    if (heldByFinger) {
+      // Steer the hand-held claw itself, with the powered carriage following behind it.
+      guideForce.set(
+        clamp(92*(goalX-clawBody.position.x)-16*clawBody.velocity.x,-105,105),
+        clamp(53*(dragHeight-clawBody.position.y)-12*clawBody.velocity.y,-58,58)+clawBody.mass*9.82,
+        clamp(82*(goalZ-clawBody.position.z)-16*clawBody.velocity.z,-90,90)
+      );
+    } else {
+      guideForce.set(
+        centering*(trolley.position.x-clawBody.position.x)-damping*clawBody.velocity.x,snub,
+        centering*(trolley.position.z-clawBody.position.z)-damping*clawBody.velocity.z
+      );
+    }
     clawBody.applyForce(guideForce,guideOrigin);
     stabilizeClaw();
     for (const cube of cubes) {
@@ -840,7 +866,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       toyBody.applyForce(guideForce,guideOrigin);
     }
     const remaining = length-cableJoint.distance;
-    const acceleration = heldCube ? 8.5 : clawDrag ? 23 : 12.5;
+    const acceleration = heldCube ? 8.5 : heldByFinger ? 38 : 12.5;
     const speed = Math.sign(remaining)*Math.min(maxSpeed,Math.sqrt(2*acceleration*Math.abs(remaining)));
     winchSpeed += clamp(speed-winchSpeed,-acceleration*dt,acceleration*dt);
     const payout = winchSpeed*dt;
@@ -885,7 +911,12 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
 
   function prizeBounds(cube) {
     const half = cube.size/2;
-    return projectedBounds(cube.object,half,-half,half,half);
+    const width = responsive.width/2, height = responsive.height/2;
+    const {position,scale} = cube.object;
+    temp.set(-half*scale.x,half*scale.y,0).applyQuaternion(camera.quaternion).add(position).project(camera);
+    const left = (temp.x+1)*width, top = (1-temp.y)*height;
+    temp.set(half*scale.x,-half*scale.y,0).applyQuaternion(camera.quaternion).add(position).project(camera);
+    return {left,top,width:(temp.x+1)*width-left,height:(1-temp.y)*height-top};
   }
 
   function projectLink(cube) {
