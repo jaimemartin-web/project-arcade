@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#191424">
   <meta name="description" content="About Jaime Martin, UX/UI designer with frontend skills.">
-  <title>About Jaime Martin · Project Arcade</title>
+  <title>About Jaime Martin · UX/UI designer</title>
   <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/arcade.css?v=work">
+  <link rel="stylesheet" href="css/arcade.css?v=profile">
   <link rel="stylesheet" href="css/about.css?v=work">
-  <link rel="stylesheet" href="css/language.css?v=es">
+  <link rel="stylesheet" href="css/language.css?v=profile">
   <script src="js/language.js?v=es" defer></script>
+  <script src="js/profile.js?v=profile" defer></script>
 </head>
 <body>
   <a class="skip" href="#about-main">Skip to content</a>
@@ -22,12 +23,13 @@
     <div class="about-hero">
       <h1>Jaime Martin</h1>
       <p class="about-role">UX/UI designer with frontend skills</p>
-      <p>I design interfaces for work people need to get done, from managing shipments and taking payments to comparing university programs. My frontend background helps me work through implementation details with developers.</p>
+      <p>I’m a UX/UI designer who also works in code. I built this portfolio as a claw machine so you could try an interaction I designed before reading about how I work.</p>
+      <p>At The Art Design Project, I work on an online store with a large catalog. I work with the CMS, make SEO improvements, and change the code when the site needs it. I like seeing a design decision through to the point where it works with real content on someone’s screen.</p>
     </div>
     <section class="about-section" aria-labelledby="experience-title">
       <h2 id="experience-title">Experience</h2>
       <dl class="about-records">
-        <div><dt>Web Designer (Contract) <span>2026 — Present</span></dt><dd>The Art Design Project</dd><dd>UX/UI improvements, responsive design, SEO and performance for an e-commerce platform.</dd></div>
+        <div><dt>Web Designer (Contract) <span>2026 — Present</span></dt><dd>The Art Design Project</dd><dd>Web design, catalog CMS, SEO and code updates for the online store.</dd></div>
         <div><dt>UX/UI Designer <time>2024</time></dt><dd>Consware</dd><dd>Designed enterprise logistics software, working with developers and stakeholders to simplify workflows.</dd></div>
         <div><dt>UX/UI Designer <time>2023</time></dt><dd>Universidad del Norte</dd><dd>Redesigned digital experiences and created scalable templates to improve navigation and mobile usability.</dd></div>
       </dl>
@@ -46,10 +48,16 @@
     </section>
     <section class="about-section about-contact" id="contact" aria-labelledby="contact-title">
       <h2 id="contact-title">Let’s get in touch</h2>
-      <div class="contact-links">
-        <a href="mailto:eljaimemm@gmail.com">Email ↗</a>
-        <a href="https://www.linkedin.com/in/jmartinmunoz/">LinkedIn ↗</a>
-        <a href="https://github.com/jaimemartin-web">GitHub ↗</a>
+      <div>
+        <div class="contact-links">
+          <a href="mailto:eljaimemm@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>Send an email</a>
+          <a href="https://www.linkedin.com/in/jmartinmunoz/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7m4 0v-7m0 3a2 2 0 0 1 4 0v4M8 7h.01"/></svg>LinkedIn</a>
+        </div>
+        <div class="contact-email">
+          <span class="email-address">eljaimemm@gmail.com</span>
+          <button class="copy-email" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copy email</button>
+        </div>
+        <p class="contact-status" role="status"></p>
       </div>
     </section>
   </main>

@@ -9,11 +9,5 @@
 .topbar .primary-navigation{display:flex;align-items:center}
 .case-study-page .header__content,.about-header,.gallery-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 @media(max-width:410px){
-  .topbar .primary-navigation{gap:4px}
-  .topbar .brand{gap:5px}
-  .topbar nav>a,.topbar .work-menu summary{min-width:32px}
   .case-study-page .cs-header__label{display:none}
-}
-@media(max-width:350px){
-  .topbar .brand{font-size:0}
 }
