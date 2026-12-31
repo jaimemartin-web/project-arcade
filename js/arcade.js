@@ -523,7 +523,7 @@ if (motion.matches) {
   ready();
 } else {
   loadTimeout = setTimeout(() => ready(),20000);
-  import("./cabinet-3d.mjs?v=work").then(({createCabinet}) => createCabinet(chamber, prizes, {
+  import("./cabinet-3d.mjs?v=work-2").then(({createCabinet}) => createCabinet(chamber, prizes, {
     replay:!resuming,
     lost() {
       preparedScene = undefined;
