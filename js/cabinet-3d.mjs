@@ -177,7 +177,7 @@ function volleyballTexture() {
   return map;
 }
 
-export async function createCabinet(chamber, links, { lost, settled, replay = true } = {}) {
+export async function createCabinet(chamber, links, { lost, settled, replay = true, spherePreview = false } = {}) {
   const canvas = document.createElement("canvas");
   canvas.className = "cabinet-canvas";
   canvas.setAttribute("aria-hidden", "true");
@@ -350,6 +350,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
   let ballBodies = [], cubes = [], toys = [];
   let selected = null;
   let pose = {x:.5,y:.54};
+  let directAim = false;
   let task, joint, heldCube, heldRest, handle = 0, last = 0, activeUntil = 0, dead = false;
   let accumulator = 0;
   let quietTime = 0;
@@ -406,7 +407,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     return (unit-.5) * 2 * effectiveDistance * Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) * camera.aspect;
   }
 
-  function resinPrize(size,color,light,map) {
+  function resinPrize(size,color,light,map,round) {
     const object = new THREE.Group();
     roomGroup.add(object);
     const pigment = new THREE.Color(color);
@@ -421,10 +422,23 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     const print = new THREE.MeshBasicMaterial({map,transparent:true,alphaTest:.025,
       depthWrite:false,toneMapped:false});
     const inset = size*.80;
-    mesh(new RoundedBoxGeometry(inset,inset,inset,5,size*.12),core,object);
-    const shell = mesh(new RoundedBoxGeometry(size,size,size,5,size*.103),resin,object);
+    const prizeGeometry = (diameter,radius) => round ? new THREE.SphereGeometry(diameter/2,32,24)
+      : new RoundedBoxGeometry(diameter,diameter,diameter,5,radius);
+    mesh(prizeGeometry(inset,size*.12),core,object);
+    const shell = mesh(prizeGeometry(size,size*.103),resin,object);
     shell.castShadow = false;
-    const label = mesh(new THREE.PlaneGeometry(size,size),print,object,0,0,size*.502);
+    const labelGeometry = round ? new THREE.PlaneGeometry(size*.79,size*.79,18,18)
+      : new THREE.PlaneGeometry(size,size);
+    if (round) {
+      const vertices = labelGeometry.attributes.position;
+      const radiusSquared = (size*.503)**2;
+      for(let i=0;i<vertices.count;i++){
+        const distanceSquared = vertices.getX(i)**2+vertices.getY(i)**2;
+        vertices.setZ(i,Math.sqrt(Math.max(.0025*radiusSquared,radiusSquared-distanceSquared)));
+      }
+      labelGeometry.computeBoundingSphere();
+    }
+    const label = mesh(labelGeometry,print,object,0,0,round ? 0 : size*.502);
     label.castShadow = label.receiveShadow = false;
     return {object,innerLight:core,materials:[resin,core,print]};
   }
@@ -503,6 +517,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       const x=worldX(.5+(unit-.5)*composition,z);
       const near = compact && index>=2;
       const isBall = link.id==="volleyball-prize";
+      const round = isBall || spherePreview;
       const size = isBall ? (compact ? .67 : .95) : near ? baseSize*.71 : baseSize;
       const r=size*.255;
       for(const across of [-1,1]) for(const front of (isBall ? [-1] : [-1,1])) {
@@ -515,7 +530,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       }
       const half = size/2;
       const drop = arriving && !isBall;
-      const shape = isBall ? new CANNON.Sphere(half) : new CANNON.Box(new CANNON.Vec3(half,half,half));
+      const shape = round ? new CANNON.Sphere(half) : new CANNON.Box(new CANNON.Vec3(half,half,half));
       const cubeBody = body(shape,isBall ? .64 : 1.85,CUBE,FRAME|CUBE|BALL,
         [x,drop ? 8.6+index*.63 : support+half+.09,z]);
       if (!isBall) world.removeBody(cubeBody);
@@ -529,9 +544,9 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
         const object = mesh(new THREE.SphereGeometry(half,28,20),skin,roomGroup);
         render = {object,innerLight:skin,materials:[skin]};
       } else {
-        render = resinPrize(size,colors[index],ledColors[index],decals[index]);
+        render = resinPrize(size,colors[index],ledColors[index],decals[index],round);
       }
-      return {link,cubeBody,size,isBall,...render,lit:0,squash:0,landed:!drop,landTime:Infinity,
+      return {link,cubeBody,size,isBall,round,...render,lit:0,squash:0,landed:!drop,landTime:Infinity,
         fallSpeed:0,anchorX:x,anchorZ:z,angle};
     });
     for(const [unit,z] of (compact ? [[.40,-.34],[.64,-.24],[.51,2.64],[.50,3.42]] : [[.31,1.14],[.69,.87]])) {
@@ -611,7 +626,16 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
   function updateAim() {
     const depth = clamp((pose.y-.35)/.53,0,1);
     aimWorld.z = THREE.MathUtils.lerp(farZ+.9,nearZ-1.2,depth);
-    aimWorld.x = clamp(worldX(pose.x,aimWorld.z),-halfWidth+.35,halfWidth-.35);
+    let aimX = worldX(pose.x,aimWorld.z);
+    if (directAim) {
+      const candidate = cubes.find(prize=>prize.link.id===selected);
+      const center = candidate?.cubeBody.position;
+      if (center) aimWorld.z = THREE.MathUtils.lerp(aimWorld.z,center.z,.68);
+      const perUnit = temp.set(1,RAIL_HEIGHT-3.36,aimWorld.z).project(camera).x;
+      aimX = (pose.x*2-1)/perUnit;
+      if (center) aimX = THREE.MathUtils.lerp(aimX,center.x,.26);
+    }
+    aimWorld.x = clamp(aimX,-halfWidth+.35,halfWidth-.35);
   }
 
   function positionJawContacts() {
@@ -667,7 +691,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     jawDirection.set(Math.cos(azimuth),0,-Math.sin(azimuth));
     clawBody.quaternion.vmult(jawDirection,jawDirection);
     cube.cubeBody.vectorToLocalFrame(jawDirection,jawInCube);
-    const radius = cube.size*.5/(cube.isBall ? 1 : Math.max(Math.abs(jawInCube.x),Math.abs(jawInCube.z),.7));
+    const radius = cube.size*.5/(cube.round ? 1 : Math.max(Math.abs(jawInCube.x),Math.abs(jawInCube.z),.7));
     const offset = (position.x-clawBody.position.x)*jawDirection.x +
       (position.z-clawBody.position.z)*jawDirection.z;
     return clamp(Math.asin(clamp((radius+offset-.255)/1.17,-1,1))-.35,EMPTY_JAW,OPEN_JAW);
@@ -745,13 +769,19 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     }
     const blend = 1-Math.exp(-dt*11);
     const nextX = clamp(goalX,-halfWidth+.3,halfWidth-.3);
-    const xSpeed = clamp((nextX-trolley.position.x)*7,-7,7);
-    const zSpeed = clamp((goalZ-trolley.position.z)*7,-5.5,5.5);
-    trolley.velocity.x += clamp(xSpeed-trolley.velocity.x,-35*dt,35*dt);
-    trolley.velocity.z += clamp(zSpeed-trolley.velocity.z,-30*dt,30*dt);
+    const following = directAim && !task && !joint;
+    const xLimit = following ? 9 : 7;
+    const zLimit = following ? 7 : 5.5;
+    const xAcceleration = (following ? 48 : 35)*dt;
+    const zAcceleration = (following ? 42 : 30)*dt;
+    const response = following ? 10 : 7;
+    const xSpeed = clamp((nextX-trolley.position.x)*response,-xLimit,xLimit);
+    const zSpeed = clamp((goalZ-trolley.position.z)*response,-zLimit,zLimit);
+    trolley.velocity.x += clamp(xSpeed-trolley.velocity.x,-xAcceleration,xAcceleration);
+    trolley.velocity.z += clamp(zSpeed-trolley.velocity.z,-zAcceleration,zAcceleration);
     // The carriage tracks the cursor while the hanging assembly catches up under tension.
-    const centering = task ? 22 : 9;
-    const damping = task ? 8.5 : 4.2;
+    const centering = following ? 28 : task ? 22 : 9;
+    const damping = following ? 8 : task ? 8.5 : 4.2;
     const idleHeight = trolley.position.y-length-EYELET_HEIGHT;
     const excessRise = clawBody.position.y-idleHeight-.24;
     const snub = !task && !joint && excessRise > 0
@@ -948,10 +978,10 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       cube.object.position.copy(cube.cubeBody.position);
       cube.object.quaternion.copy(cube.cubeBody.quaternion);
       const target = cube.link.id===selected ? 1 : 0;
-      cube.lit += (target-cube.lit)*(1-Math.exp(-dt*8));
+      cube.lit += (target-cube.lit)*(1-Math.exp(-dt*(directAim ? 15 : 8)));
       if (Math.abs(cube.lit-target)<.007) cube.lit=target;
       else lightMoving = true;
-      cube.innerLight.emissiveIntensity = cube.lit*(cube.isBall ? .065 : .85);
+      cube.innerLight.emissiveIntensity = cube.lit*(cube.isBall ? .065 : directAim ? 1.38 : .85);
       const pinched = heldCube===cube || (task?.cube===cube && task.stage==="close" && task.grippable);
       const squeeze = pinched ? (cube.isBall ? .027 : .071) : 0;
       cube.squash += (squeeze-cube.squash)*(1-Math.exp(-dt*14));
@@ -1043,7 +1073,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       renderer.dispose();
       canvas.remove();
     },
-    aim(point, id) {pose=point;selected=id;quietTime=0;wake(150);},
+    aim(point,id,fromTouch) {pose=point;selected=id;directAim=fromTouch;quietTime=0;wake(150);},
     pick(id, phase) {
       cancel();
       updateAim();

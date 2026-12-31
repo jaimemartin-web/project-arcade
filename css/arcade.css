@@ -169,6 +169,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
   background:radial-gradient(circle at 32% 24%,#ffffff8a,transparent 45%),
     conic-gradient(from 30deg,#ddae51 0deg 73deg,#f3ead4 73deg 143deg,#263f5f 143deg 241deg,#f3ead4 241deg);
 }
+.cabinet[data-sphere-preview]:not([data-rendered]) .prize:not(.volleyball) .cube{transform:none}
+.cabinet[data-sphere-preview]:not([data-rendered]) .prize:not(.volleyball) .cube>span:not(.cube-front){display:none}
+.cabinet[data-sphere-preview]:not([data-rendered]) .prize:not(.volleyball) .cube-front{
+  transform:none;border-radius:50%;padding:18%;
+  background:radial-gradient(circle at 33% 24%,#ffffff44,var(--shell) 47%,var(--shell-dark) 94%);
+}
 .cabinet-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
 .cabinet[data-rendered] .cabinet-canvas{visibility:visible}
 .cabinet[data-rendered] :is(.scenery,.ball-bed,.foreground-balls,.claw,.cube),
