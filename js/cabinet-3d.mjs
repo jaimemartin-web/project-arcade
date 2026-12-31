@@ -440,7 +440,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     return (unit-.5) * 2 * effectiveDistance * Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) * camera.aspect;
   }
 
-  function resinPrize(size,color,light,map) {
+  function resinPrize(size,color,light,map,hasHoverRim) {
     const object = new THREE.Group();
     roomGroup.add(object);
     const pigment = new THREE.Color(color);
@@ -450,6 +450,18 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       attenuationColor:pigment.clone().lerp(new THREE.Color(0xffffff),.23),
       attenuationDistance:size*.73,clearcoat:.62,clearcoatRoughness:.29,envMapIntensity:.84
     });
+    const hoverRim = hasHoverRim ? {value:0} : null;
+    if (hoverRim) {
+      resin.onBeforeCompile = shader => {
+        shader.uniforms.hoverRim = hoverRim;
+        shader.fragmentShader = shader.fragmentShader
+          .replace("#include <common>","#include <common>\nuniform float hoverRim;")
+          .replace("#include <opaque_fragment>",`
+            float edge = 1.0 - saturate(dot(normal, normalize(vViewPosition)));
+            outgoingLight += vec3(hoverRim * smoothstep(0.25, 0.95, edge));
+            #include <opaque_fragment>`);
+      };
+    }
     const core = new THREE.MeshStandardMaterial({color,emissive:light,emissiveIntensity:0,
       roughness:.60,metalness:.04});
     const print = new THREE.MeshBasicMaterial({map,transparent:true,alphaTest:.025,
@@ -468,7 +480,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     labelGeometry.computeBoundingSphere();
     const label = mesh(labelGeometry,print,object);
     label.castShadow = label.receiveShadow = false;
-    return {object,innerLight:core,materials:[resin,core,print]};
+    return {object,innerLight:core,hoverRim,materials:[resin,core,print]};
   }
 
   function layout(arriving) {
@@ -600,7 +612,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
         const object = mesh(new THREE.SphereGeometry(half,28,20),skin,roomGroup);
         render = {object,innerLight:skin,materials:[skin]};
       } else {
-        render = resinPrize(size,colors[index],ledColors[index],decals[index]);
+        render = resinPrize(size,colors[index],ledColors[index],decals[index],link.id === "gotham-prize");
       }
       return {link,cubeBody,size,isBall,...render,lit:0,squash:0,landed:!drop,landTime:Infinity,
         fallSpeed:0,anchorX:x,anchorZ:depth,seatedY,restRotation,lean};
@@ -1124,6 +1136,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       if (Math.abs(cube.lit-target)<.007) cube.lit=target;
       else lightMoving = true;
       cube.innerLight.emissiveIntensity = cube.lit*(cube.isBall ? .065 : directAim ? 1.38 : .85);
+      if (cube.hoverRim) cube.hoverRim.value = directAim ? 0 : cube.lit * .075;
       const pinched = heldCube===cube || (task?.cube===cube && task.stage==="close" && task.grippable);
       const squeeze = pinched ? (cube.isBall ? .027 : .071) : 0;
       cube.squash += (squeeze-cube.squash)*(1-Math.exp(-dt*14));
