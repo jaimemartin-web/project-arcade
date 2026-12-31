@@ -168,34 +168,57 @@ function faceTexture(link,logo,anisotropy,projectFont,compact) {
   return map;
 }
 
-function volleyballTexture() {
+function volleyballTextures() {
   const canvas = document.createElement("canvas");
-  canvas.width = 768;
-  canvas.height = 384;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#eee6d2";
-  ctx.fillRect(0,0,768,384);
-  const bands = ["#203d60","#d3a34c","#eae1ce"];
-  for (let repeat=-1;repeat<4;repeat++) {
-    const x = repeat*256;
-    for (let strip=0;strip<3;strip++) {
-      const offset = strip*44;
-      ctx.beginPath();
-      ctx.moveTo(x+offset,-18);
-      ctx.bezierCurveTo(x+offset-115,108,x+offset+243,210,x+offset+30,402);
-      ctx.lineTo(x+offset+46,402);
-      ctx.bezierCurveTo(x+offset+289,210,x+offset-69,108,x+offset+46,-18);
-      ctx.closePath();
-      ctx.fillStyle = bands[(strip+(repeat+3)*2)%3];
-      ctx.fill();
-      ctx.strokeStyle = "#313d48";
-      ctx.lineWidth = 3;
-      ctx.stroke();
+  const width = canvas.width = 1024;
+  const height = canvas.height = 512;
+  const relief = document.createElement("canvas");
+  relief.width = width;
+  relief.height = height;
+  const color = canvas.getContext("2d");
+  const bump = relief.getContext("2d");
+  const bands = ["#eca405","#f0eee7","#162e96","#eca405","#f0eee7","#162e96","#eca405"];
+  const boundaries = [.18,.32,.43,.57,.69,.81];
+  const wave = (latitude, x) => {
+    const phase = x / width * Math.PI * 2;
+    const bend = .105*Math.sin(phase-.62)+.035*Math.sin(2*phase+1.35);
+    return (latitude + bend*Math.sin(Math.PI*clamp(latitude,0,1)))*height;
+  };
+  color.fillStyle = bands[0];
+  color.fillRect(0,0,width,height);
+  bump.fillStyle = "#aaa";
+  bump.fillRect(0,0,width,height);
+  for (const [index,boundary] of boundaries.entries()) {
+    const edge = new Path2D();
+    edge.moveTo(0,wave(boundary,0));
+    for (let x=4;x<=width;x+=4) edge.lineTo(x,wave(boundary,x));
+    const panel = new Path2D(edge);
+    panel.lineTo(width,height);
+    panel.lineTo(0,height);
+    panel.closePath();
+    color.fillStyle = bands[index+1];
+    color.fill(panel);
+    color.strokeStyle = "#191a3a35";
+    color.lineWidth = 1.8;
+    color.stroke(edge);
+    bump.strokeStyle = "#767676";
+    bump.lineWidth = 2.9;
+    bump.stroke(edge);
+  }
+  bump.fillStyle = "#777";
+  for (let row=0,y=3;y<height;row++,y+=6) {
+    bump.beginPath();
+    for (let x=row%2 ? 5 : 1;x<width;x+=8) {
+      bump.moveTo(x+1.3,y);
+      bump.ellipse(x,y,1.3,.87,0,0,Math.PI*2);
     }
+    bump.fill();
   }
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
-  return map;
+  const bumpMap = new THREE.CanvasTexture(relief);
+  map.wrapS = bumpMap.wrapS = THREE.RepeatWrapping;
+  return {map,bumpMap};
 }
 
 export async function createCabinet(chamber, links, { lost, settled, replay = true } = {}) {
@@ -263,7 +286,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     }
     return layouts.get(compact);
   }
-  const volleyballMap = volleyballTexture();
+  const volleyballSurface = volleyballTextures();
   const metal = new THREE.MeshStandardMaterial({color:0xcdd6e1, metalness:.95, roughness:.23,
     bumpMap:steelGrain, bumpScale:.006, envMapIntensity:1.45});
   const blackMetal = new THREE.MeshStandardMaterial({color:0x343842, metalness:.81, roughness:.31,
@@ -609,8 +632,9 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       }
       let render;
       if (isBall) {
-        const skin = new THREE.MeshStandardMaterial({map:volleyballMap,roughness:.58,emissive:0xae8044,emissiveIntensity:0});
-        const object = mesh(new THREE.SphereGeometry(half,28,20),skin,roomGroup);
+        const skin = new THREE.MeshStandardMaterial({...volleyballSurface,bumpScale:.012,roughness:.69,
+          emissive:0xae8044,emissiveIntensity:0});
+        const object = mesh(new THREE.SphereGeometry(half,40,28),skin,roomGroup);
         render = {object,innerLight:skin,materials:[skin]};
       } else {
         render = resinPrize(size,colors[index],ledColors[index],decals[index],link.id === "gotham-prize");
