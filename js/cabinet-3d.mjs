@@ -14,6 +14,8 @@ const EMPTY_JAW = -.51;
 const EYELET_HEIGHT = .485;
 const LIFT_LENGTH = 3.42-EYELET_HEIGHT;
 const MAX_TILT = Math.PI/6;
+const RAIL_HEIGHT = 8.8;
+const PARK_HEIGHT = 17.6;
 
 class LoadWire extends CANNON.DistanceConstraint {
   constructor(trolley,claw,length) {
@@ -118,26 +120,53 @@ function backdropTexture() {
   return map;
 }
 
-function faceTexture(link,logo,color) {
+function faceTexture(link,logo) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 512;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = color;
-  ctx.fillRect(0,0,512,512);
-  ctx.fillStyle = "#f6edda";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+  const titled = link.id === "uninorte";
   if (logo?.naturalWidth) {
-    const scale = Math.min(300/logo.naturalWidth,126/logo.naturalHeight);
-    const width = logo.naturalWidth*scale;
-    const height = logo.naturalHeight*scale;
-    ctx.drawImage(logo,256-width/2,199-height/2,width,height);
-  } else {
-    ctx.font = "800 112px Geist, sans-serif";
-    ctx.fillText(link.querySelector(".cube-monogram")?.textContent ?? "",256,204);
+    const scale = Math.min(395/logo.naturalWidth,(titled ? 150 : 210)/logo.naturalHeight);
+    const width = logo.naturalWidth*scale, height = logo.naturalHeight*scale;
+    ctx.drawImage(logo,256-width/2,(titled ? 192 : 256)-height/2,width,height);
   }
-  ctx.font = "700 44px Geist, sans-serif";
-  ctx.fillText(link.dataset.title,256,338,415);
+  if (titled || !logo?.naturalWidth) {
+    ctx.fillStyle = "#f6edda";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = (link.id === "profile" ? "800 82px" : "700 58px")+" Geist, sans-serif";
+    ctx.fillText(link.dataset.title,256,titled ? 331 : 263,415);
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  return map;
+}
+
+function volleyballTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 768;
+  canvas.height = 384;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#eee6d2";
+  ctx.fillRect(0,0,768,384);
+  const bands = ["#203d60","#d3a34c","#eae1ce"];
+  for (let repeat=-1;repeat<4;repeat++) {
+    const x = repeat*256;
+    for (let strip=0;strip<3;strip++) {
+      const offset = strip*44;
+      ctx.beginPath();
+      ctx.moveTo(x+offset,-18);
+      ctx.bezierCurveTo(x+offset-115,108,x+offset+243,210,x+offset+30,402);
+      ctx.lineTo(x+offset+46,402);
+      ctx.bezierCurveTo(x+offset+289,210,x+offset-69,108,x+offset+46,-18);
+      ctx.closePath();
+      ctx.fillStyle = bands[(strip+(repeat+3)*2)%3];
+      ctx.fill();
+      ctx.strokeStyle = "#313d48";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+  }
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   return map;
@@ -153,6 +182,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
   renderer.toneMappingExposure = 1.06;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.transmissionResolutionScale = .60;
   const scene = new THREE.Scene();
   scene.background = backdropTexture();
   const reflection = lightbox(renderer);
@@ -187,20 +217,19 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     return img;
   }));
   await Promise.allSettled([
-    document.fonts.load("800 112px Geist"),
-    document.fonts.load("700 44px Geist")
+    document.fonts.load("800 82px Geist"),
+    document.fonts.load("700 58px Geist")
   ]);
   const colors = links.map(link => getComputedStyle(link).getPropertyValue("--shell").trim());
   const ledColors = links.map(link => getComputedStyle(link).getPropertyValue("--led").trim());
-  const decals = links.map((link,index) => faceTexture(link,imported[index],colors[index]));
+  const decals = links.map((link,index) => link.id==="volleyball-prize" ? null : faceTexture(link,imported[index]));
+  const volleyballMap = volleyballTexture();
   const metal = new THREE.MeshStandardMaterial({color:0xcdd6e1, metalness:.95, roughness:.23,
     bumpMap:steelGrain, bumpScale:.006, envMapIntensity:1.45});
   const blackMetal = new THREE.MeshStandardMaterial({color:0x343842, metalness:.81, roughness:.31,
     envMapIntensity:1.25});
   const rubber = new THREE.MeshStandardMaterial({color:0x202127, roughness:.74});
   const cableJacket = new THREE.MeshStandardMaterial({color:0x151923, roughness:.34, metalness:.14});
-  const plush = new THREE.MeshStandardMaterial({color:0x948478,roughness:.99,bumpMap:plasticBump,bumpScale:.060});
-  const innerEar = new THREE.MeshStandardMaterial({color:0xb5a195,roughness:.96,bumpMap:plasticBump,bumpScale:.039});
   const duckSkin = new THREE.MeshPhysicalMaterial({color:0xc6933b,roughness:.59,clearcoat:.16,clearcoatRoughness:.45});
   const duckBill = new THREE.MeshStandardMaterial({color:0xa96039,roughness:.63});
   const eyes = new THREE.MeshStandardMaterial({color:0x272521,roughness:.53});
@@ -315,6 +344,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
   let renderScale = 1;
   let slowFrames = 0;
   let arrival = 0;
+  let parkingProgress = 1;
   let hasEntered = false;
   let started = false;
   let winchSpeed = 0;
@@ -335,40 +365,28 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     body(shape,0,FRAME,CUBE|BALL|CLAW,position);
   }
 
-  function toy(type, unit, depth, size, support) {
-    const object=new THREE.Group();
+  function duck(unit,depth,size,support) {
+    const object = new THREE.Group();
     roomGroup.add(object);
-    const geometry=new THREE.SphereGeometry(1,18,12);
+    const geometry = new THREE.SphereGeometry(1,18,12);
     function part(scale,x,y,z,material,tilt=0) {
-      const model=mesh(geometry,material,object,x*size,y*size,z*size);
+      const model = mesh(geometry,material,object,x*size,y*size,z*size);
       model.scale.set(...scale.map(value=>value*size));
-      model.rotation.z=tilt;
-      return model;
+      model.rotation.z = tilt;
     }
-    if(type==="duck") {
-      part([.64,.38,.52],0,-.21,0,duckSkin);
-      part([.36,.36,.32],.26,.19,.11,duckSkin);
-      part([.27,.10,.21],.42,.105,.38,duckBill,-.08);
-      part([.34,.16,.14],-.16,-.15,.42,duckSkin,-.23);
-      part([.042,.055,.024],.27,.26,.412,eyes);
-      part([.042,.055,.024],.48,.245,.354,eyes);
-    } else {
-      part([.49,.45,.35],0,-.16,0,plush);
-      part([.46,.38,.36],0,.31,.04,plush);
-      for(const side of [-1,1]) {
-        part([.145,.33,.13],side*.24,.70,.01,plush,-.23*side);
-        part([.086,.231,.08],side*.24,.71,.096,innerEar,-.23*side);
-        part([.14,.17,.16],side*.37,-.27,.21,plush,-.28*side);
-        part([.035,.047,.025],side*.15,.34,.371,eyes);
-      }
-      part([.072,.049,.036],0,.265,.405,innerEar);
-    }
-    const toyBody=body(new CANNON.Box(new CANNON.Vec3(size*.47,size*.49,size*.40)),.62,
-      CUBE,FRAME|CUBE|BALL,[worldX(unit,depth),support+size*.49+.02,depth]);
-    toyBody.quaternion.setFromEuler(0,type==="duck" ? -.47 : .19,type==="duck" ? .14 : -.19);
+    part([.64,.38,.52],0,-.21,0,duckSkin);
+    part([.36,.36,.32],.26,.19,.11,duckSkin);
+    part([.27,.10,.21],.42,.105,.38,duckBill,-.08);
+    part([.34,.16,.14],-.16,-.15,.42,duckSkin,-.23);
+    part([.042,.055,.024],.27,.26,.412,eyes);
+    part([.042,.055,.024],.48,.245,.354,eyes);
+    const x = worldX(unit,depth);
+    const toyBody = body(new CANNON.Box(new CANNON.Vec3(size*.47,size*.49,size*.40)),.62,
+      CUBE,FRAME|CUBE|BALL,[x,support+size*.49+.02,depth]);
+    toyBody.quaternion.setFromEuler(0,-.47,.14);
     toyBody.angularFactor.set(.14,.72,.14);
-    toyBody.angularDamping=.78;
-    return {object,toyBody,anchorX:worldX(unit,depth),anchorZ:depth};
+    toyBody.angularDamping = .78;
+    return {object,toyBody,anchorX:x,anchorZ:depth};
   }
 
   function worldX(unit, depth) {
@@ -376,34 +394,27 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     return (unit-.5) * 2 * effectiveDistance * Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) * camera.aspect;
   }
 
-  function edgeLights(object,size,color) {
-    const edge = size*.5-size*.033*.29;
-    const core = new THREE.MeshBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,toneMapped:false});
-    const glow = new THREE.MeshBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,
-      toneMapped:false,blending:THREE.AdditiveBlending});
-    const strips = [
-      new THREE.InstancedMesh(new THREE.CylinderGeometry(size*.006,size*.006,1,6),core,12),
-      new THREE.InstancedMesh(new THREE.CylinderGeometry(size*.018,size*.018,1,8),glow,12)
-    ];
-    let index = 0;
-    for (const axis of [0,1,2]) {
-      dummy.rotation.set(axis===2 ? Math.PI/2 : 0,0,axis===0 ? Math.PI/2 : 0);
-      dummy.scale.set(1,2*edge-size*.075,1);
-      for (const side of [-1,1]) for (const other of [-1,1]) {
-        dummy.position.set(0,0,0);
-        dummy.position.setComponent((axis+1)%3,edge*side);
-        dummy.position.setComponent((axis+2)%3,edge*other);
-        dummy.updateMatrix();
-        strips.forEach(strip => strip.setMatrixAt(index,dummy.matrix));
-        index++;
-      }
-    }
-    dummy.scale.setScalar(1);
-    strips.forEach(strip => {
-      strip.renderOrder = 2;
-      object.add(strip);
+  function resinPrize(size,color,light,map) {
+    const object = new THREE.Group();
+    roomGroup.add(object);
+    const pigment = new THREE.Color(color);
+    const resin = new THREE.MeshPhysicalMaterial({
+      color:pigment.clone().lerp(new THREE.Color(0xc8ced5),.055),
+      transmission:.63,thickness:size*.29,ior:1.48,roughness:.22,metalness:0,
+      attenuationColor:pigment.clone().lerp(new THREE.Color(0xffffff),.23),
+      attenuationDistance:size*.73,clearcoat:.9,clearcoatRoughness:.19,envMapIntensity:.84
     });
-    return {core,glow,strips,value:0};
+    const core = new THREE.MeshStandardMaterial({color,emissive:light,emissiveIntensity:0,
+      roughness:.60,metalness:.04});
+    const print = new THREE.MeshBasicMaterial({map,transparent:true,alphaTest:.025,
+      depthWrite:false,toneMapped:false});
+    const inset = size*.80;
+    mesh(new RoundedBoxGeometry(inset,inset,inset,5,size*.12),core,object);
+    const shell = mesh(new RoundedBoxGeometry(size,size,size,5,size*.103),resin,object);
+    shell.castShadow = false;
+    const label = mesh(new THREE.PlaneGeometry(size,size),print,object,0,0,size*.502);
+    label.castShadow = label.receiveShadow = false;
+    return {object,innerLight:core,materials:[resin,core,print]};
   }
 
   function layout(arriving) {
@@ -414,7 +425,6 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
       geometries.forEach(geometry=>geometry.dispose());
       cubes.forEach(cube=>{
         cube.materials.forEach(material=>material.dispose());
-        cube.led.strips.forEach(strip=>strip.dispose());
       });
       ballMesh.material.dispose();
       ballMesh.dispose();
@@ -442,7 +452,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     const columns = Math.max(compact ? 11 : 19,Math.ceil(halfWidth*1.95/(radius*2.15)));
     const rows = compact ? 8 : 9;
     const frontCount = Math.max(compact ? 12 : 21,Math.ceil(halfWidth*1.94/(radius*1.75)));
-    const packedCount = compact ? 44 : 26;
+    const packedCount = compact ? 46 : 28;
     const ballMaterial = new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.55,metalness:.12,
       clearcoat:.22,clearcoatRoughness:.46,bumpMap:plasticBump,bumpScale:.006,envMapIntensity:.66});
     ballMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1,18,12),ballMaterial,columns*rows+frontCount+packedCount);
@@ -472,20 +482,18 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     }
 
     const positions = compact
-      ? [[.25,-2.86,1.90],[.75,-2.8,1.90],[.17,1.24,.60],[.50,2.38,.44],[.83,1.24,.60]]
-      : [[.16,-1.3,.89],[.33,.43,.83],[.50,-.88,.98],[.67,.57,.85],[.84,-1.05,.92]];
+      ? [[.25,-2.86,1.90],[.75,-2.8,1.90],[.17,1.24,.60],[.50,2.38,.44],[.83,1.24,.60],[.67,3.86,.83]]
+      : [[.16,-1.3,.89],[.33,.43,.83],[.50,-.88,.98],[.67,.57,.85],[.84,-1.05,.92],[.74,2.53,1.02]];
     const composition = Math.min(1,1.72/camera.aspect);
     const baseSize = compact ? clamp(worldX(.80,1.8),.65,1.31) : 1.68;
-    const makeCube = size => new RoundedBoxGeometry(size,size,size,4,size*.033);
-    const standardCube = makeCube(baseSize);
-    const nearCube = compact ? makeCube(baseSize*.71) : standardCube;
     cubes = links.map((link,index) => {
       const [unit,z,support] = positions[index];
       const x=worldX(.5+(unit-.5)*composition,z);
       const near = compact && index>=2;
-      const size = near ? baseSize*.71 : baseSize;
+      const isBall = link.id==="volleyball-prize";
+      const size = isBall ? (compact ? .67 : .95) : near ? baseSize*.71 : baseSize;
       const r=size*.255;
-      for(const across of [-1,1]) for(const front of [-1,1]) {
+      for(const across of [-1,1]) for(const front of (isBall ? [-1] : [-1,1])) {
         const px=x+across*size*.30, pz=z+front*size*.30;
         addBall(px,support-r,pz,r,0);
         if (compact && index < 2) {
@@ -493,45 +501,50 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
           addBall(px,support-r*5,pz,r*1.13,0);
         }
       }
-      const finish = {roughness:.48,metalness:.43,clearcoat:.19,clearcoatRoughness:.42,
-        bumpMap:steelGrain,bumpScale:.008,envMapIntensity:.92};
-      const colored = new THREE.MeshPhysicalMaterial({color:colors[index],...finish});
-      const front = new THREE.MeshPhysicalMaterial({map:decals[index],...finish});
-      const object = mesh(near ? nearCube : standardCube,[colored,colored,colored,colored,front,colored],roomGroup);
-      const led = edgeLights(object,size,ledColors[index]);
       const half = size/2;
-      const cubeBody = body(new CANNON.Box(new CANNON.Vec3(half,half,half)),
-        1.85,CUBE,FRAME|CUBE|BALL,[x,arriving ? 8.6+index*.63 : support+half+.09,z]);
-      world.removeBody(cubeBody);
-      const angle=[.13,-.22,.15,-.14,-.23][index];
+      const drop = arriving && !isBall;
+      const shape = isBall ? new CANNON.Sphere(half) : new CANNON.Box(new CANNON.Vec3(half,half,half));
+      const cubeBody = body(shape,isBall ? .64 : 1.85,CUBE,FRAME|CUBE|BALL,
+        [x,drop ? 8.6+index*.63 : support+half+.09,z]);
+      if (!isBall) world.removeBody(cubeBody);
+      const angle=[.13,-.22,.15,-.14,-.23,.52][index];
       cubeBody.quaternion.setFromEuler(0,angle,0);
       cubeBody.angularFactor.set(.20,1,.20);
-      if (arriving) cubeBody.angularVelocity.y=[.16,-.22,.25,-.18,.19][index];
-      return {link,object,cubeBody,size,led,materials:[colored,front,led.core,led.glow],anchorX:x,anchorZ:z,angle};
+      if (drop) cubeBody.angularVelocity.y=[.16,-.22,.25,-.18,.19][index];
+      let render;
+      if (isBall) {
+        const skin = new THREE.MeshStandardMaterial({map:volleyballMap,roughness:.58,emissive:0xae8044,emissiveIntensity:0});
+        const object = mesh(new THREE.SphereGeometry(half,28,20),skin,roomGroup);
+        render = {object,innerLight:skin,materials:[skin]};
+      } else {
+        render = resinPrize(size,colors[index],ledColors[index],decals[index]);
+      }
+      return {link,cubeBody,size,isBall,...render,lit:0,squash:0,landed:!drop,fallSpeed:0,anchorX:x,anchorZ:z,angle};
     });
     for(const [unit,z] of (compact ? [[.40,-.34],[.64,-.24],[.51,2.64],[.50,3.42]] : [[.31,1.14],[.69,.87]])) {
       addBall(worldX(unit,z),compact ? .31 : .36,z,compact ? .36 : .41,0);
     }
-    const toyLayout=compact
-      ? [["duck",.5,-.42,.50,.84],["bunny",.68,3.05,.40,.56]]
-      : [["duck",.5-.25*composition,1.55,.63,.77],["bunny",.5+.25*composition,1.63,.64,.79]];
-    toys=toyLayout.map(([type,unit,z,scale,support]) => {
+    const toyLayout=compact ? [[.5,-.42,.50,.84]] : [[.5-.25*composition,1.55,.63,.77]];
+    toys=toyLayout.map(([unit,z,scale,support]) => {
       const x=worldX(unit,z);
       const r=compact ? .33 : .43;
       for(const side of [-1,1]) addBall(x+side*scale*.23,support-r,z,r,0);
-      return toy(type,unit,z,scale,support);
+      return duck(unit,z,scale,support);
     });
+    ballMesh.count = ballBodies.length;
 
     // Settle the prize bed before the project cubes enter the simulation.
     for (let step=0;step<210;step++) {
       world.step(FIXED_STEP);
       if (!world.hasActiveBodies) break;
     }
-    cubes.forEach(({cubeBody}) => world.addBody(cubeBody));
-    trolley = body(new CANNON.Sphere(.01),0,0,0,[0,8.8,0]);
+    cubes.forEach(({cubeBody,isBall}) => {if (!isBall) world.addBody(cubeBody);});
+    const rail = arriving ? PARK_HEIGHT : RAIL_HEIGHT;
+    trolley = body(new CANNON.Sphere(.01),0,0,0,[0,rail,0]);
     trolley.type = CANNON.Body.KINEMATIC;
     trolley.allowSleep = false;
-    clawBody = body(new CANNON.Sphere(.24),1.08,CLAW,BALL,[0,5.45,0]);
+    clawBody = body(new CANNON.Sphere(.24),1.08,CLAW,BALL,[0,rail-3.35,0]);
+    if (arriving) clawBody.type = CANNON.Body.KINEMATIC;
     for (const jaw of jaws) {
       jaw.contacts = [[.508,-.71,.085],[.403,-1.10,.083]].map(([x,y,radius]) => {
         clawBody.addShape(new CANNON.Sphere(radius));
@@ -549,6 +562,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     winchSpeed = 0;
     quietTime = 0;
     arrival=arriving ? 3.12 : 0;
+    parkingProgress = arriving ? 0 : 1;
   }
 
   function resize() {
@@ -632,16 +646,29 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     jawDirection.set(Math.cos(azimuth),0,-Math.sin(azimuth));
     clawBody.quaternion.vmult(jawDirection,jawDirection);
     cube.cubeBody.vectorToLocalFrame(jawDirection,jawInCube);
-    const radius = cube.size*.5/Math.max(Math.abs(jawInCube.x),Math.abs(jawInCube.z),.7);
+    const radius = cube.size*.5/(cube.isBall ? 1 : Math.max(Math.abs(jawInCube.x),Math.abs(jawInCube.z),.7));
     const offset = (position.x-clawBody.position.x)*jawDirection.x +
       (position.z-clawBody.position.z)*jawDirection.z;
     return clamp(Math.asin(clamp((radius+offset-.255)/1.17,-1,1))-.35,EMPTY_JAW,OPEN_JAW);
   }
 
   function drive(dt) {
+    if (parkingProgress < 1) {
+      const clear = cubes.every(prize => prize.isBall || prize.cubeBody.position.y+prize.size*.85 < 4.2);
+      if (clear || parkingProgress > 0) parkingProgress = Math.min(1,parkingProgress+dt/.92);
+      const ease = parkingProgress*parkingProgress*(3-2*parkingProgress);
+      trolley.position.y = THREE.MathUtils.lerp(PARK_HEIGHT,RAIL_HEIGHT,ease);
+      clawBody.position.y = trolley.position.y-3.35;
+      clawBody.aabbNeedsUpdate = true;
+      if (parkingProgress===1) {
+        clawBody.type = CANNON.Body.DYNAMIC;
+        clawBody.updateMassProperties();
+      }
+      return;
+    }
     const picked = task?.cube;
-    let goalX = picked?.cubeBody.position.x ?? aimWorld.x;
-    let goalZ = picked?.cubeBody.position.z ?? aimWorld.z;
+    let goalX = picked?.cubeBody.position.x ?? (arrival > 0 ? 0 : aimWorld.x);
+    let goalZ = picked?.cubeBody.position.z ?? (arrival > 0 ? 0 : aimWorld.z);
     let length = 3.14+pose.y*.30-EYELET_HEIGHT;
     let maxSpeed = 5;
     let jawAngle = REST_JAW;
@@ -798,7 +825,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     rig.position.copy(clawBody.position);
     rig.quaternion.copy(clawBody.quaternion);
     end.set(0,EYELET_HEIGHT,0).applyQuaternion(rig.quaternion).add(rig.position);
-    start.set(trolley.position.x,12.4,trolley.position.z);
+    start.set(trolley.position.x,Math.max(12.4,trolley.position.y+.2),trolley.position.z);
     setRod(cable,end,start,cableDirection);
 
     leadStart.copy(start);
@@ -849,8 +876,19 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     updateAim();
     accumulator += dt;
     while (accumulator >= FIXED_STEP) {
+      for (const prize of cubes) if (!prize.landed) prize.fallSpeed = prize.cubeBody.velocity.y;
       drive(FIXED_STEP);
       world.step(FIXED_STEP);
+      for (const prize of cubes) {
+        if (prize.landed || prize.fallSpeed > -.65) continue;
+        const body = prize.cubeBody;
+        const landed = world.contacts.some(({bi,bj}) =>
+          (bi===body && (bj.collisionFilterGroup & (BALL|FRAME))) ||
+          (bj===body && (bi.collisionFilterGroup & (BALL|FRAME))));
+        if (!landed) continue;
+        prize.landed = true;
+        body.velocity.y = .72;
+      }
       accumulator -= FIXED_STEP;
     }
     for(const cube of cubes) {
@@ -863,7 +901,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
       if(z!==body.position.z) {body.position.z=z;body.velocity.z=0;body.aabbNeedsUpdate=true;}
     }
     if (arrival > 0) {
-      arrival-=dt;
+      arrival=Math.max(parkingProgress < 1 ? .01 : 0,arrival-dt);
       if (arrival <= 0) {
         hasEntered=true;
         settled?.();
@@ -878,18 +916,20 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
       ballMesh.setMatrixAt(index,dummy.matrix);
     }
     ballMesh.instanceMatrix.needsUpdate = true;
-    let ledsMoving = false;
+    let lightMoving = false;
     cubes.forEach(cube=>{
       cube.object.position.copy(cube.cubeBody.position);
       cube.object.quaternion.copy(cube.cubeBody.quaternion);
-      const {led} = cube;
       const target = cube.link.id===selected ? 1 : 0;
-      led.value += (target-led.value)*(1-Math.exp(-dt*10));
-      if (Math.abs(led.value-target)<.007) led.value=target;
-      else ledsMoving = true;
-      led.core.opacity = .94*led.value;
-      led.glow.opacity = .29*led.value;
-      led.strips.forEach(strip=>{strip.visible=led.value>0;});
+      cube.lit += (target-cube.lit)*(1-Math.exp(-dt*8));
+      if (Math.abs(cube.lit-target)<.007) cube.lit=target;
+      else lightMoving = true;
+      cube.innerLight.emissiveIntensity = cube.lit*(cube.isBall ? .065 : .85);
+      const pinched = heldCube===cube || (task?.cube===cube && task.stage==="close" && task.grippable);
+      const squeeze = pinched ? .036 : 0;
+      cube.squash += (squeeze-cube.squash)*(1-Math.exp(-dt*14));
+      cube.object.scale.set(1-cube.squash,1+.38*cube.squash,1-cube.squash);
+      if (Math.abs(squeeze-cube.squash)>.001) lightMoving = true;
       if (!task && !joint) projectLink(cube);
     });
     toys.forEach(({object,toyBody})=>{
@@ -903,7 +943,7 @@ export async function createCabinet(chamber, links, { lost, settled } = {}) {
     quietTime = movingClaw ? 0 : quietTime+dt;
     drawSuspension();
     renderer.render(scene,camera);
-    if (task || arrival > 0 || ledsMoving || quietTime < .24 || time < activeUntil) handle = requestAnimationFrame(frame);
+    if (task || arrival > 0 || lightMoving || quietTime < .24 || time < activeUntil) handle = requestAnimationFrame(frame);
     else last = 0;
   }
 

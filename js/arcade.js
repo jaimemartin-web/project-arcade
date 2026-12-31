@@ -10,7 +10,8 @@ const status = cabinet.querySelector("#machine-status");
 const profileDialog = document.querySelector(".profile-dialog");
 const contactDialog = document.querySelector(".contact-dialog");
 const gothamDialog = document.querySelector("#gotham");
-const panels = [profileDialog,contactDialog,gothamDialog];
+const volleyballDialog = document.querySelector("#volleyball");
+const panels = [profileDialog,contactDialog,gothamDialog,volleyballDialog];
 const entry = document.querySelector(".entry");
 const enter = entry.querySelector(".entry-button");
 const entryStatus = entry.querySelector(".entry-status");
@@ -119,6 +120,10 @@ function openPrize(prize) {
   }
   if (prize.id === "gotham-prize") {
     openPanel(gothamDialog,prize);
+    return;
+  }
+  if (prize.id === "volleyball-prize") {
+    openPanel(volleyballDialog,prize);
     return;
   }
   location.assign(prize.href);
@@ -395,7 +400,7 @@ if (motion.matches) {
   ready();
 } else {
   loadTimeout = setTimeout(() => ready(),20000);
-  import("./cabinet-3d.mjs?v=entry").then(({createCabinet}) => createCabinet(chamber, prizes, {
+  import("./cabinet-3d.mjs?v=resin").then(({createCabinet}) => createCabinet(chamber, prizes, {
     lost() {
       preparedScene = undefined;
       ready();

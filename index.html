@@ -10,9 +10,9 @@
   <meta property="og:url" content="https://jaimemartin-web.github.io/project-arcade/">
   <title>Project Arcade — Jaime Martin</title>
   <link href="media/favicon.svg" rel="icon" type="image/svg+xml">
-  <link rel="stylesheet" href="css/arcade.css?v=entry">
+  <link rel="stylesheet" href="css/arcade.css?v=resin">
   <script>document.documentElement.classList.add("has-entry")</script>
-  <script src="js/arcade.js?v=entry" defer onerror="document.documentElement.classList.remove('has-entry')"></script>
+  <script src="js/arcade.js?v=resin" defer onerror="document.documentElement.classList.remove('has-entry')"></script>
 </head>
 <body>
   <a href="#machine" class="skip">Skip to the machine</a>
@@ -43,28 +43,31 @@
           <div class="prizes">
             <a class="prize cargo" id="cargo" href="project__e-cargo.html" data-title="E-Cargo" aria-label="Open E-Cargo case study">
               <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
-                <span class="cube-front"><img class="cube-logo cube-symbol" src="media/e-cargo-ink.png" width="33" height="37" alt=""><strong>E-Cargo</strong></span>
+                <span class="cube-front"><img class="cube-logo" src="media/e-cargo-mark.svg" width="393" height="82" alt="E-Cargo"></span>
               </span>
             </a>
             <a class="prize backoffice" id="backoffice" href="project__backoffice.html" data-title="Backoffice 4.0" aria-label="Open Backoffice 4.0 case study">
               <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
-                <span class="cube-front"><img class="cube-logo" src="media/gasdata-ink.png" width="90" height="29" alt="Gasdata"><strong>Backoffice 4.0</strong></span>
+                <span class="cube-front"><strong>Backoffice 4.0</strong></span>
               </span>
             </a>
             <a class="prize uninorte" id="uninorte" href="project__uninorte-pages.html" data-title="Uninorte Programs" aria-label="Open Uninorte Programs case study">
               <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
-                <span class="cube-front"><img class="cube-logo" src="media/uninorte-ink.png" width="80" height="24" alt="Universidad del Norte"><strong>Uninorte Programs</strong></span>
+                <span class="cube-front"><img class="cube-logo cube-symbol" src="media/uninorte-mark.png" width="214" height="235" alt="Universidad del Norte"><strong>Uninorte Programs</strong></span>
               </span>
             </a>
             <a class="prize gotham" id="gotham-prize" href="#gotham" data-title="Gotham Club" aria-label="Open Gotham Club preview">
               <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
-                <span class="cube-front"><span class="cube-monogram" aria-hidden="true">GC</span><strong>Gotham Club</strong></span>
+                <span class="cube-front"><img class="cube-logo" src="media/gotham-club-mark.png" width="452" height="67" alt="Gotham Club"></span>
               </span>
             </a>
             <a class="prize profile" id="profile" href="#about" data-title="About me" aria-label="Open About me">
               <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
-                <span class="cube-front"><span class="cube-monogram" aria-hidden="true">JM</span><strong>About me</strong></span>
+                <span class="cube-front"><strong>About me</strong></span>
               </span>
+            </a>
+            <a class="prize volleyball" id="volleyball-prize" href="#volleyball" data-title="Volleyball" aria-label="Grab the volleyball">
+              <span class="cube" aria-hidden="true"><span class="cube-front volleyball-face"></span></span>
             </a>
           </div>
           <div class="foreground-balls" aria-hidden="true"></div>
@@ -125,6 +128,13 @@
         <a class="profile-close" href="#machine" autofocus>Back to the machine <span aria-hidden="true">×</span></a>
         <h2 id="gotham-title">Gotham Club</h2>
         <p>The case study is coming soon.</p>
+      </div>
+    </dialog>
+    <dialog class="profile-dialog contact-dialog" id="volleyball" aria-labelledby="volleyball-title">
+      <div class="profile-content">
+        <a class="profile-close" href="#machine" autofocus>Back to the machine <span aria-hidden="true">×</span></a>
+        <h2 id="volleyball-title">Fun fact</h2>
+        <p>I love playing volleyball.</p>
       </div>
     </dialog>
   </main>

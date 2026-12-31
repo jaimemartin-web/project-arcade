@@ -128,8 +128,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #4a2f8d;outline-offset:4p
 }
 .prize.backoffice{--x:32%;--shell:#206744;--shell-dark:#164731;--shell-light:#397e5b;--led:#4de392;--tilt:3deg;--yaw:-21deg;bottom:20%}
 .prize.uninorte{--x:50%;--shell:#941f31;--shell-dark:#691725;--shell-light:#ad3b4a;--led:#ff4c69;--tilt:7deg;--yaw:23deg;bottom:24%}
-.prize.gotham{--x:68%;--shell:#785323;--shell-dark:#4e371c;--shell-light:#9b712e;--led:#ffc24b;--tilt:-4deg;--yaw:-13deg;bottom:21%}
+.prize.gotham{--x:68%;--shell:#101113;--shell-dark:#0b0c0e;--shell-light:#292c31;--led:#8e94a0;--tilt:-4deg;--yaw:-13deg;bottom:21%}
 .prize.profile{--x:85%;--shell:#293644;--shell-dark:#1d2631;--shell-light:#475667;--led:#8ab8e7;--tilt:-5deg;--yaw:-20deg;bottom:20%}
+.prize.volleyball{--x:76%;--size:clamp(35px,7cqw,93px);--shell:#e9e3d3;--led:#ddb76c;bottom:13%}
 .prize::before{
   content:"";position:absolute;z-index:-1;bottom:-11%;left:-13%;width:126%;height:25%;
   background:#4c397a80;border-radius:50%;filter:blur(9px);
@@ -154,9 +155,15 @@ a:focus-visible,button:focus-visible{outline:3px solid #4a2f8d;outline-offset:4p
 .cube-front strong{font:800 clamp(.85rem,2.5cqw,2.05rem)/.97 Bricolage,Georgia,serif;letter-spacing:-.04em}
 .cube-logo{display:block;width:72%;height:auto}
 .cube-symbol{width:29%}
-.cube-monogram{font:800 clamp(1.1rem,4.2cqw,3rem)/1 Geist,system-ui,sans-serif}
 .cube-front:has(strong:nth-child(2)){align-content:center;gap:11%}
 .cube-front strong:nth-child(2){font:700 clamp(.65rem,1.7cqw,1.2rem)/1.05 Geist,system-ui,sans-serif;letter-spacing:normal}
+.profile .cube-front strong{font-size:clamp(1rem,3.5cqw,2.45rem)}
+.volleyball .cube{transform:none}
+.volleyball .volleyball-face{
+  transform:none;border-radius:50%;
+  background:radial-gradient(circle at 32% 24%,#ffffff8a,transparent 45%),
+    conic-gradient(from 30deg,#ddae51 0deg 73deg,#f3ead4 73deg 143deg,#263f5f 143deg 241deg,#f3ead4 241deg);
+}
 .cabinet-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
 .cabinet[data-rendered] .cabinet-canvas{visibility:visible}
 .cabinet[data-rendered] :is(.scenery,.ball-bed,.foreground-balls,.claw,.cube),
@@ -169,9 +176,11 @@ a:focus-visible,button:focus-visible{outline:3px solid #4a2f8d;outline-offset:4p
 .cabinet[data-rendered] .aim-marker{border-color:#503b8a86;box-shadow:none}
 .cabinet[data-rendered][data-target] .aim-marker{opacity:.38}
 .cube-front::after{
-  content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--led);
-  box-shadow:inset 0 0 9px var(--led),0 0 12px var(--led);opacity:0;pointer-events:none;transition:opacity .26s ease
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--led) 66%,transparent),transparent 78%);
+  opacity:0;pointer-events:none;transition:opacity .26s ease
 }
+.cube-front{isolation:isolate}
 .prize[data-selected] .cube-front::after,.prize:focus-visible .cube-front::after{opacity:1}
 .prize[data-lifted]{z-index:6;transform:translate(-50%,var(--lift,0px));transition:transform .47s var(--ease)}
 .prize[data-lifted] .cube{transform:perspective(920px) translateZ(calc(-1 * var(--half))) rotateX(-8deg) rotateY(0)}
@@ -246,6 +255,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #4a2f8d;outline-offset:4p
   .prize.uninorte{--x:18%;bottom:20%}
   .prize.gotham{--x:50%;bottom:18%}
   .prize.profile{--x:82%;bottom:20%}
+  .prize.volleyball{--x:68%;--size:clamp(35px,11cqw,54px);bottom:11%}
   .cube-front strong{font-size:clamp(.79rem,4.25cqw,1.42rem)}
   .cube-front strong:nth-child(2){font-size:clamp(.57rem,2.9cqw,.9rem)}
   .readout small{font-size:.59rem;letter-spacing:.065em}
