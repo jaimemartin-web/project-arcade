@@ -150,11 +150,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
   position:absolute;left:var(--x);bottom:23%;width:var(--size);aspect-ratio:1;
   transform:translateX(-50%);outline-offset:10px!important;touch-action:manipulation;pointer-events:auto;
 }
-.prize.backoffice{--x:32%;--shell:#206744;--shell-dark:#164731;--led:#4de392;bottom:20%}
-.prize.uninorte{--x:50%;--shell:#941f31;--shell-dark:#691725;--led:#ff4c69;bottom:24%}
-.prize.gotham{--x:68%;--shell:#101113;--shell-dark:#0b0c0e;--led:#8e94a0;bottom:21%}
-.prize.profile{--x:85%;--shell:#67358f;--shell-dark:#3c205b;--led:#d5a4ff;bottom:20%}
-.prize.volleyball{--x:76%;--size:clamp(35px,7cqw,93px);--shell:#e9e3d3;--led:#ddb76c;bottom:13%}
+.prize.cargo{--x:19%}
+.prize.backoffice{--x:39%;--shell:#206744;--shell-dark:#164731;--led:#4de392;bottom:22%}
+.prize.uninorte{--x:58%;--shell:#941f31;--shell-dark:#691725;--led:#ff4c69;bottom:24%}
+.prize.gotham{--x:30%;--size:clamp(60px,11cqw,155px);--shell:#101113;--shell-dark:#0b0c0e;--led:#8e94a0;bottom:31%}
+.prize.profile{--x:84%;--shell:#67358f;--shell-dark:#3c205b;--led:#d5a4ff;bottom:21%}
+.prize.volleyball{--x:72%;--size:clamp(35px,7cqw,93px);--shell:#e9e3d3;--led:#ddb76c;bottom:13%}
+.prize.portal{--x:72%;--size:clamp(60px,11cqw,155px);--shell:#36586b;--shell-dark:#233b4c;--led:#83c8ed;bottom:32%}
 .prize::before{
   content:"";position:absolute;z-index:-1;bottom:-11%;left:-13%;width:126%;height:25%;
   background:#4c397a80;border-radius:50%;filter:blur(9px);
@@ -298,6 +300,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
   .prize.gotham{--x:50%;bottom:18%}
   .prize.profile{--x:82%;bottom:20%}
   .prize.volleyball{--x:53%;--size:clamp(35px,11cqw,54px);bottom:29%}
+  .prize.portal{--x:50%;--size:clamp(55px,19cqw,91px);bottom:43%}
   .cube-front strong{font-size:clamp(.79rem,4.25cqw,1.42rem)}
   .prize:is(.backoffice,.uninorte){--project-cube-type:clamp(.57rem,2.9cqw,.9rem)}
   .readout small{font-size:.59rem;letter-spacing:.065em}
@@ -320,6 +323,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
   .cabinet .prize.uninorte{--x:50%;bottom:26%}
   .cabinet .prize.gotham{--x:68%}
   .cabinet .prize.profile{--x:85%}
+  .cabinet .prize.portal{--x:77%;bottom:42%;--size:clamp(48px,15dvh,90px)}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}

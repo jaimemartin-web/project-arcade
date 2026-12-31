@@ -12,8 +12,8 @@ Este registro acompaña los cambios en ambos idiomas. Añadir material cuando se
 | Programas Uninorte | Confirmar si hubo pruebas con estudiantes, qué tarea hicieron y qué se observó. Confirmar qué se prototipó y qué se publicó. | Resultados. La versión actual describe lo que muestra el prototipo. |
 | Los tres | Origen de las citas atribuidas a usuarios o al equipo de Comunicaciones. | Si no se conservó una cita textual, reformularla como resumen con su fuente. |
 
-La composición del arcade en escritorio se retomará al cerrar la selección de proyectos.
+La composición de escritorio da prioridad a E-Cargo y Backoffice. El portal interno se incorpora en el plano trasero, junto a Gotham Club.
 
-## Candidato para incorporar
+## Portal interno de Uninorte
 
-**Portal interno de Uninorte.** Jaime rediseñó el portal mientras trabajaba para la universidad. El encargo era ayudar a encontrar servicios internos que se perdían en una lista larga, con mucho desplazamiento y poca diferenciación visual. Se puede documentar como un caso profesional breve sobre descubrimiento de servicios, describiendo las decisiones que muestran las capturas de escritorio y móvil. No se conserva evidencia de pruebas con usuarios ni del impacto posterior.
+**Portal interno de Uninorte.** Jaime rediseñó el portal mientras trabajaba para la universidad. El encargo era ayudar a encontrar servicios internos que se perdían en una lista larga, con mucho desplazamiento y poca diferenciación visual. Se incorporó como caso profesional breve sobre descubrimiento de servicios, con una comparación móvil antes y después y una captura de escritorio de la propuesta original. No se conserva evidencia de pruebas con usuarios ni del impacto posterior.

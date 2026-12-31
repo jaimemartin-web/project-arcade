@@ -30,6 +30,11 @@
   --case-surface:#122d3b;--case-sheen:#215063;--case-line:#81adbf6b;
   --gray-100:#e2eef5;--gray-200:#c4dce8;--gray-300:#7ea4b5;
 }
+.case-study-page[data-record="uninorte-portal"]{
+  --paper:#111b23;--ink:#f5faff;--cartridge:#a4d8ec;--cartridge-deep:#c6e9f5;
+  --case-surface:#203240;--case-sheen:#365767;--case-line:#80adc17a;
+  --gray-100:#e1eff6;--gray-200:#c3dae6;--gray-300:#8ca5b5;
+}
 .case-header{
   position:sticky;top:0;z-index:10;box-sizing:border-box;
   display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;
@@ -103,6 +108,12 @@
 .academic-credits,.case-related p{color:var(--gray-100)}
 .case-related{margin:24px clamp(18px,6vw,64px);padding:18px 22px;border:1px solid var(--case-line);border-radius:10px;background:var(--case-surface)}
 .case-related a{font-size:1.05rem}
+.portal-journey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px}
+.portal-journey>div{display:grid;align-content:start;gap:10px;padding:18px;border:1px solid var(--case-line);border-radius:10px;background:var(--case-surface)}
+.portal-journey h3{font:700 1.1rem/1.25 Geist,system-ui,sans-serif}
+.portal-journey :is(ol,p){margin:0;color:var(--gray-100)}
+.portal-journey ol{padding-inline-start:1.15em}
+.portal-journey li+li{margin-top:6px}
 @keyframes case-reveal{from{opacity:.76;transform:translateY(6px)}to{opacity:1;transform:none}}
 ::view-transition-group(captured-project){animation-duration:.40s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
 .case-study-page .cs-decision__body{font-weight:420}
@@ -170,6 +181,7 @@
 }
 @media(max-width:590px){
   .academic-feature{grid-template-columns:minmax(0,1fr)}
+  .portal-journey{grid-template-columns:minmax(0,1fr)}
   .case-header{grid-template-columns:minmax(0,1fr) auto}
   .case-header .cs-header__label{display:none}
   .case-study-page .cs-hero__title-line--1{font-size:clamp(2.9rem,12vw,4rem)}
