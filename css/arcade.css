@@ -1,5 +1,3 @@
-@font-face{font-family:Geist;src:url("../media/fonts/geist.ttf") format("truetype");font-weight:100 900;font-display:swap}
-@font-face{font-family:Bricolage;src:url("../media/fonts/bricolage.ttf") format("truetype");font-weight:200 800;font-display:swap}
 @view-transition{navigation:auto}
 :root{
   --paper:#191424;--ink:#fff6fd;--lavender:#d8bafa;--muted:#d9c7e8;

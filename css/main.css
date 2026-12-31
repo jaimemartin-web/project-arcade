@@ -1935,18 +1935,6 @@ li { list-style: none; }
 .cs-nav__next:hover .cs-nav__project-name {
     color: var(--primary-color);
 }
-@font-face {
-    font-family: Bricolage;
-    src: url("../media/fonts/bricolage.ttf") format("truetype");
-    font-weight: 200 800;
-    font-display: swap;
-}
-@font-face {
-    font-family: Geist;
-    src: url("../media/fonts/geist.ttf") format("truetype");
-    font-weight: 100 900;
-    font-display: swap;
-}
 .case-study-page :focus-visible {
     outline: 2px solid var(--primary-color);
     outline-offset: 4px;
