@@ -31,11 +31,11 @@
   background:radial-gradient(ellipse at 78% 37%,var(--case-sheen),transparent 76%),linear-gradient(135deg,var(--case-surface),var(--paper));
 }
 .case-study-page .cs-hero__meta{grid-area:1/1}
-.case-study-page .cs-tag{background:color-mix(in srgb,var(--cartridge) 13%,transparent);color:var(--ink);font-weight:650}
+.case-study-page .cs-tag{background:transparent;color:var(--gray-100);border:1px solid var(--case-line);font-weight:550;border-radius:6px}
 .case-study-page .cs-hero__title{grid-area:2/1;gap:17px}
 .case-study-page .cs-hero__title-line--1{
   color:var(--ink);font-size:clamp(3rem,6.5vw,6.2rem);
-  font-weight:790;letter-spacing:-.045em;line-height:.94;
+  font-weight:650;letter-spacing:-.045em;line-height:.98;
 }
 .case-study-page .cs-hero__title-line--2{
   color:var(--cartridge-deep);font-size:clamp(1.36rem,3.7vw,3rem);font-weight:570;line-height:1.08;
@@ -44,6 +44,10 @@
 .case-study-page .cs-hero__title-line--2 em{color:inherit}
 .case-study-page .cs-hero__info{grid-area:3/1;align-self:start;flex-wrap:wrap;gap:8px 18px}
 .case-study-page .cs-hero__info-label,.case-study-page .cs-hero__info-value{color:var(--ink)}
+.case-study-page .cs-hero__info-label,.case-study-page .cs-eyebrow{text-transform:none;letter-spacing:normal}
+.case-study-page :is(.cs-hero__title-line,.cs-hero__meta,.cs-hero__info,.cs-section__content-col){animation:none}
+.case-outcomes{margin:0;padding-inline-start:1.25em;color:var(--gray-100)}
+.case-outcomes li+li{margin-top:8px}
 .case-study-page .cs-hero__cover{
   grid-area:1/2/4/3;width:100%;margin:0;aspect-ratio:16/10;
   border:1px solid var(--case-line);border-radius:11px;overflow:hidden;background:var(--paper);
@@ -56,7 +60,7 @@
 .case-study-page .cs-decision__body{font-weight:420}
 .case-study-page .cs-section__number{color:var(--gray-200)}
 .case-study-page .cs-section{scroll-margin-top:62px}
-.case-study-page .cs-section__heading,.case-study-page .cs-nav__project-name{letter-spacing:-.025em}
+.case-study-page .cs-section__heading,.case-study-page .cs-nav__project-name{letter-spacing:-.025em;font-weight:650}
 .case-study-page .cs-nav a:hover{background:var(--case-surface)}
 .case-study-page :focus-visible{outline-color:var(--cartridge-deep)}
 .cs-decisions-grid[hidden]{display:none}

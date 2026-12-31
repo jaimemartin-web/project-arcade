@@ -27,7 +27,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
 .entry-resume{display:none}
 [data-arcade-resume] .entry-content{display:none}
 [data-arcade-resume] .entry-resume{display:block}
-.entry h2{font:800 clamp(2.7rem,8vw,6.4rem)/.94 Bricolage,Georgia,serif;letter-spacing:-.06em;max-width:11ch}
+.entry h2{font:650 clamp(2.7rem,8vw,6.4rem)/.96 Bricolage,Georgia,serif;letter-spacing:-.05em;max-width:12ch}
 .entry-button{
   min-height:50px;margin-top:9px;padding:0 18px;border:0;border-radius:7px;
   background:var(--lavender);color:#211628;font-weight:750
@@ -43,13 +43,25 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
   padding:env(safe-area-inset-top,0px) clamp(14px,3vw,48px) 0;
   color:var(--ink);pointer-events:none;
 }
-.topbar a,.topbar button{pointer-events:auto}
+.topbar a,.topbar button,.work-menu{pointer-events:auto}
 .brand,.topbar nav{display:flex;align-items:center;gap:clamp(8px,1.6vw,26px);font-weight:700}
 .brand{justify-self:start;gap:10px;white-space:nowrap}
 .brand-mark{display:grid;place-items:center;width:34px;aspect-ratio:1;border-radius:50%;background:var(--lavender);color:#271832;font-size:.74rem;font-weight:820;letter-spacing:-.04em}
 .topbar nav{justify-self:end;font-size:.86rem}
 .topbar nav a{display:flex;align-items:center;min-height:44px}
-.topbar nav .contact-shortcut{gap:5px;min-height:38px;padding:0 12px;border-radius:7px;background:var(--lavender);color:#211628}.topbar nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.topbar nav>a,.work-menu summary{min-width:44px;justify-content:center}
+.topbar nav .contact-shortcut{padding:0 10px}
+.topbar nav a:hover,.work-menu summary:hover{text-decoration:underline;text-underline-offset:4px}
+.work-menu{position:relative}
+.work-menu summary{display:flex;align-items:center;min-height:44px;cursor:pointer;list-style:none}
+.work-menu summary::-webkit-details-marker{display:none}
+.work-menu summary:focus-visible{outline:2px solid var(--lavender);outline-offset:3px;border-radius:4px}
+.work-menu ul{
+  position:absolute;top:100%;right:0;min-width:162px;list-style:none;
+  margin:0;padding:4px;background:#241a31;border:1px solid #b5a0c442;border-radius:8px
+}
+.work-menu ul a{padding:0 12px;border-radius:4px}
+.work-menu ul a:hover,.work-menu ul a:focus-visible{background:#3c2c49}
 .topbar h1{
   font:800 clamp(1.25rem,3vw,2.8rem)/1 Bricolage,Georgia,serif;letter-spacing:-.038em;
   text-shadow:0 2px 18px #17101ee0;
@@ -247,7 +259,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
 @media(max-width:720px){
   .topbar{grid-template-columns:1fr auto}
   .topbar h1{position:absolute;top:calc(55px + env(safe-area-inset-top,0px));left:14px}
-  .brand,.topbar nav{gap:8px;font-size:.76rem}.topbar nav .contact-shortcut{padding-inline:8px}
+  .brand,.topbar nav{gap:8px;font-size:.76rem}.topbar nav .contact-shortcut{padding-inline:0}
   .brand-mark{width:29px}
   .prize{--size:clamp(68px,min(26cqw,16dvh),126px)}
   .prize.cargo{--x:26%;bottom:36%}

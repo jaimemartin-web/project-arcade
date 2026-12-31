@@ -33,7 +33,7 @@ class LoadWire extends CANNON.DistanceConstraint {
     ni.scale(this.distance,ri);
   }
 }
-const palette = [0x756487,0x9a86b0,0x53415e,0x2e2939,0xb4a0cb,0x6d5b80,0x705567,0xb27967,0xad8fc5,0x45384e];
+const palette = [0x655875,0x83738e,0x52445e,0x342c40,0xa291ac,0x63536f,0x715d72,0x876d79,0x8c769c,0x4c4057];
 function random(seed) {
   return () => {
     seed = (seed * 16807) % 2147483647;
@@ -134,7 +134,7 @@ function backdropTexture() {
   return map;
 }
 
-function faceTexture(link,logo,anisotropy,projectFont) {
+function faceTexture(link,logo,anisotropy,projectFont,compact) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 1024;
   const ctx = canvas.getContext("2d");
@@ -142,9 +142,9 @@ function faceTexture(link,logo,anisotropy,projectFont) {
   ctx.imageSmoothingQuality = "high";
   const titled = link.id === "uninorte";
   if (logo?.naturalWidth) {
-    const scale = Math.min(395/logo.naturalWidth,(titled ? 150 : 210)/logo.naturalHeight);
+    const scale = Math.min(446/logo.naturalWidth,(titled ? (compact ? 148 : 170) : 220)/logo.naturalHeight);
     const width = logo.naturalWidth*scale, height = logo.naturalHeight*scale;
-    ctx.drawImage(logo,256-width/2,(titled ? 192 : 256)-height/2,width,height);
+    ctx.drawImage(logo,256-width/2,(titled ? (compact ? 167 : 186) : 241)-height/2,width,height);
   }
   if (titled || !logo?.naturalWidth) {
     ctx.fillStyle = "#f6edda";
@@ -152,8 +152,14 @@ function faceTexture(link,logo,anisotropy,projectFont) {
     ctx.textBaseline = "middle";
     const about = link.id === "profile";
     ctx.font = about ? "800 82px Geist, sans-serif" : projectFont;
-    if (about) ctx.fillText(link.dataset.title,256,263,415);
-    else ctx.fillText(link.dataset.title,256,titled ? 331 : 263);
+    if (about) ctx.fillText(link.dataset.title,256,243,436);
+    else if (compact && (titled || link.id==="backoffice")) {
+      ctx.font = "700 68px Geist, sans-serif";
+      const split = link.dataset.title.lastIndexOf(" ");
+      const y = titled ? 291 : 216;
+      ctx.fillText(link.dataset.title.slice(0,split),256,y);
+      ctx.fillText(link.dataset.title.slice(split+1),256,y+70);
+    } else ctx.fillText(link.dataset.title,256,titled ? 329 : 244);
   }
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
@@ -248,8 +254,14 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
   const titleWidths = links.filter(link=>link.id==="backoffice" || link.id==="uninorte")
     .map(link=>titleMeasure.measureText(link.dataset.title).width);
   const projectFont = "700 "+Math.floor(58*Math.min(1,415/Math.max(1,...titleWidths)))+"px Geist, sans-serif";
-  const decals = links.map((link,index) => link.id==="volleyball-prize" ? null
-    : faceTexture(link,imported[index],printFiltering,projectFont));
+  const layouts = new Map();
+  function prizePrints(compact) {
+    if (!layouts.has(compact)) {
+      layouts.set(compact,links.map((link,index) => link.id==="volleyball-prize" ? null
+        : faceTexture(link,imported[index],printFiltering,projectFont,compact)));
+    }
+    return layouts.get(compact);
+  }
   const volleyballMap = volleyballTexture();
   const metal = new THREE.MeshStandardMaterial({color:0xcdd6e1, metalness:.95, roughness:.23,
     bumpMap:steelGrain, bumpScale:.006, envMapIntensity:1.45});
@@ -432,9 +444,9 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     const pigment = new THREE.Color(color);
     const resin = new THREE.MeshPhysicalMaterial({
       color:pigment.clone().lerp(new THREE.Color(0xc8ced5),.055),
-      transmission:.63,thickness:size*.29,ior:1.48,roughness:.22,metalness:0,
+      transmission:.58,thickness:size*.29,ior:1.48,roughness:.31,metalness:0,
       attenuationColor:pigment.clone().lerp(new THREE.Color(0xffffff),.23),
-      attenuationDistance:size*.73,clearcoat:.9,clearcoatRoughness:.19,envMapIntensity:.84
+      attenuationDistance:size*.73,clearcoat:.62,clearcoatRoughness:.29,envMapIntensity:.84
     });
     const core = new THREE.MeshStandardMaterial({color,emissive:light,emissiveIntensity:0,
       roughness:.60,metalness:.04});
@@ -444,9 +456,9 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     mesh(new THREE.SphereGeometry(inset*.5,32,24),core,object);
     const shell = mesh(new THREE.SphereGeometry(size*.5,32,24),resin,object);
     shell.castShadow = false;
-    const labelGeometry = new THREE.PlaneGeometry(size*.79,size*.79,18,18);
+    const labelGeometry = new THREE.PlaneGeometry(size*.86,size*.86,22,22);
     const vertices = labelGeometry.attributes.position;
-    const radiusSquared = (size*.503)**2;
+    const radiusSquared = (size*.506)**2;
     for(let i=0;i<vertices.count;i++){
       const distanceSquared = vertices.getX(i)**2+vertices.getY(i)**2;
       vertices.setZ(i,Math.sqrt(Math.max(.0025*radiusSquared,radiusSquared-distanceSquared)));
@@ -493,8 +505,8 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     const rows = compact ? 8 : 9;
     const frontCount = Math.max(compact ? 12 : 21,Math.ceil(halfWidth*1.94/(radius*1.75)));
     const packedCount = compact ? 46 : 28;
-    const ballMaterial = new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.55,metalness:.12,
-      clearcoat:.22,clearcoatRoughness:.46,bumpMap:plasticBump,bumpScale:.006,envMapIntensity:.66});
+    const ballMaterial = new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.73,metalness:.07,
+      clearcoat:.10,clearcoatRoughness:.62,bumpMap:plasticBump,bumpScale:.006,envMapIntensity:.56});
     ballMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1,18,12),ballMaterial,columns*rows+frontCount+packedCount);
     ballMesh.castShadow = ballMesh.receiveShadow = true;
     ballMesh.frustumCulled = false;
@@ -522,16 +534,17 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     }
 
     const positions = compact
-      ? [[.25,-2.86,1.90],[.75,-2.8,1.90],[.17,1.24,.60],[.50,2.38,.44],[.83,1.24,.60],[.67,3.86,.83]]
+      ? [[.25,-2.86,1.90],[.75,-2.8,1.90],[.205,1.24,.60],[.50,2.38,.44],[.795,1.24,.60],[.67,3.86,.83]]
       : [[.16,-1.3,.89],[.33,.43,.83],[.50,-.88,.98],[.67,.57,.85],[.84,-.98,.72],[.74,2.53,1.02]];
     const composition = Math.min(1,1.72/camera.aspect);
-    const baseSize = compact ? clamp(worldX(.80,1.8),.65,1.31) : 1.68;
+    const baseSize = compact ? clamp(worldX(.82,1.8),.72,1.40) : 1.80;
+    const decals = prizePrints(compact);
     cubes = links.map((link,index) => {
       const [unit,z,support] = positions[index];
       const x=worldX(.5+(unit-.5)*composition,z);
       const near = compact && index>=2;
       const isBall = link.id==="volleyball-prize";
-      const size = isBall ? (compact ? .67 : .95) : near ? baseSize*.71 : baseSize;
+      const size = isBall ? (compact ? .67 : .95) : near ? baseSize*.84 : baseSize;
       const r=size*.255;
       for(const across of [-1,1]) for(const front of (isBall ? [-1] : [-1,1])) {
         const px=x+across*size*.30, pz=z+front*size*.30;
@@ -546,7 +559,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       const cubeBody = body(new CANNON.Sphere(half),isBall ? .64 : 1.85,CUBE,FRAME|CUBE|BALL,
         [x,drop ? 8.6+index*.63 : support+half+.09,z]);
       if (!isBall) world.removeBody(cubeBody);
-      const angle=[.13,-.22,.15,-.14,-.23,.52][index];
+      const angle=[.09,-.11,.09,-.07,-.12,.52][index];
       cubeBody.quaternion.setFromEuler(0,angle,0);
       cubeBody.angularFactor.set(.20,1,.20);
       if (drop) cubeBody.angularVelocity.y=[.16,-.22,.25,-.18,.19][index];

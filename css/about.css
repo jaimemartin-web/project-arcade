@@ -6,13 +6,11 @@
 .about-page{padding-bottom:56px}
 .about-hero{
   padding:clamp(25px,7vw,92px);border:1px solid #a07cb13d;border-radius:18px;
-  background:radial-gradient(ellipse at 88% 16%,#684c78,transparent 71%),linear-gradient(120deg,#2a2036,#372744);
+  background:#2a2036;
 }
-.about-hero h1{font:800 clamp(3.2rem,12vw,8.2rem)/.92 Bricolage,Georgia,serif;letter-spacing:-.06em}
-.about-hero h1 span{color:var(--lavender)}
+.about-hero h1{font:650 clamp(3.2rem,12vw,8.2rem)/.96 Bricolage,Georgia,serif;letter-spacing:-.05em}
 .about-hero p{max-width:58ch;margin-top:17px;color:var(--muted)}
 .about-hero .about-role{font-weight:750;color:var(--lavender);font-size:clamp(1.05rem,2.6vw,1.55rem);margin-top:22px}
-.about-hero .about-approach{color:var(--ink);font-weight:700}
 .about-section{display:grid;grid-template-columns:minmax(145px,.34fr) 1fr;gap:21px;padding:27px 0;border-bottom:1px solid #ab89bb42}
 .about-section h2{font:800 clamp(1.45rem,4vw,2.55rem)/1 Bricolage,Georgia,serif;letter-spacing:-.035em}
 .about-section p,.about-records dd{color:var(--muted)}

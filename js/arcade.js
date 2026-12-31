@@ -18,6 +18,8 @@ const entryStatus = entry.querySelector(".entry-status");
 const handoff = document.querySelector(".case-handoff");
 const handoffCover = handoff.querySelector(".handoff-cover");
 const handoffTitle = handoff.querySelector(".handoff-title");
+const workMenu = cabinet.querySelector(".work-menu");
+const workSummary = workMenu.querySelector("summary");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const touch = matchMedia("(pointer: coarse)");
 const resuming = document.documentElement.hasAttribute("data-arcade-resume");
@@ -434,7 +436,7 @@ window.addEventListener("popstate",() => {
   if (entry.hidden) openLinkedPanel();
 });
 
-const ballTones = ["#756487","#9a86b0","#53415e","#2e2939","#b4a0cb","#6d5b80","#705567","#b27967","#ad8fc5","#45384e"];
+const ballTones = ["#655875","#83738e","#52445e","#342c40","#a291ac","#63536f","#715d72","#876d79","#8c769c","#4c4057"];
 let ballSeed = 139;
 function variation() {
   ballSeed = (ballSeed * 16807) % 2147483647;
@@ -473,6 +475,15 @@ chamber.tabIndex = 0;
 chamber.setAttribute("role", "group");
 chamber.setAttribute("aria-label", "Claw aiming area");
 renderAim();
+workMenu.addEventListener("keydown",event=>{
+  if (event.key!=="Escape" || !workMenu.open) return;
+  workMenu.open=false;
+  workSummary.focus();
+});
+document.addEventListener("pointerdown",event=>{
+  if (workMenu.open && !workMenu.contains(event.target)) workMenu.open=false;
+});
+window.addEventListener("pageshow",()=>{workMenu.open=false;});
 
 let loadTimeout;
 function ready(scene) {
@@ -512,7 +523,7 @@ if (motion.matches) {
   ready();
 } else {
   loadTimeout = setTimeout(() => ready(),20000);
-  import("./cabinet-3d.mjs?v=purple-mesh-2").then(({createCabinet}) => createCabinet(chamber, prizes, {
+  import("./cabinet-3d.mjs?v=work").then(({createCabinet}) => createCabinet(chamber, prizes, {
     replay:!resuming,
     lost() {
       preparedScene = undefined;
