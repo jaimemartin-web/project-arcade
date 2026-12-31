@@ -161,7 +161,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
 .cube-logo{display:block;width:72%;height:auto}
 .cube-symbol{width:29%}
 .cube-front:has(strong:nth-child(2)){align-content:center;gap:11%}
-.cube-front strong:nth-child(2){font:700 clamp(.65rem,1.7cqw,1.2rem)/1.05 Geist,system-ui,sans-serif;letter-spacing:normal}
+.prize:is(.backoffice,.uninorte) .cube-front strong{font:700 var(--project-cube-type,clamp(.65rem,1.7cqw,1.2rem))/1.05 Geist,system-ui,sans-serif;letter-spacing:normal}
 .profile .cube-front strong{font-size:clamp(1rem,3.5cqw,2.45rem)}
 .volleyball .cube{transform:none}
 .volleyball .volleyball-face{
@@ -270,7 +270,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
   .prize.profile{--x:82%;bottom:20%}
   .prize.volleyball{--x:68%;--size:clamp(35px,11cqw,54px);bottom:11%}
   .cube-front strong{font-size:clamp(.79rem,4.25cqw,1.42rem)}
-  .cube-front strong:nth-child(2){font-size:clamp(.57rem,2.9cqw,.9rem)}
+  .prize:is(.backoffice,.uninorte){--project-cube-type:clamp(.57rem,2.9cqw,.9rem)}
   .readout small{font-size:.59rem;letter-spacing:.065em}
   .readout strong{font-size:.94rem}
   .ball{width:clamp(16px,calc(var(--ball-size) * 1.45),78px)}

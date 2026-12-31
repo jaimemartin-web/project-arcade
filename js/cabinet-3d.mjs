@@ -120,7 +120,7 @@ function backdropTexture() {
   return map;
 }
 
-function faceTexture(link,logo,anisotropy) {
+function faceTexture(link,logo,anisotropy,projectFont) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 1024;
   const ctx = canvas.getContext("2d");
@@ -136,8 +136,10 @@ function faceTexture(link,logo,anisotropy) {
     ctx.fillStyle = "#f6edda";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = (link.id === "profile" ? "800 82px" : "700 58px")+" Geist, sans-serif";
-    ctx.fillText(link.dataset.title,256,titled ? 331 : 263,415);
+    const about = link.id === "profile";
+    ctx.font = about ? "800 82px Geist, sans-serif" : projectFont;
+    if (about) ctx.fillText(link.dataset.title,256,263,415);
+    else ctx.fillText(link.dataset.title,256,titled ? 331 : 263);
   }
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
@@ -226,7 +228,13 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
   const colors = links.map(link => getComputedStyle(link).getPropertyValue("--shell").trim());
   const ledColors = links.map(link => getComputedStyle(link).getPropertyValue("--led").trim());
   const printFiltering = Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  const decals = links.map((link,index) => link.id==="volleyball-prize" ? null : faceTexture(link,imported[index],printFiltering));
+  const titleMeasure = document.createElement("canvas").getContext("2d");
+  titleMeasure.font = "700 58px Geist, sans-serif";
+  const titleWidths = links.filter(link=>link.id==="backoffice" || link.id==="uninorte")
+    .map(link=>titleMeasure.measureText(link.dataset.title).width);
+  const projectFont = "700 "+Math.floor(58*Math.min(1,415/Math.max(1,...titleWidths)))+"px Geist, sans-serif";
+  const decals = links.map((link,index) => link.id==="volleyball-prize" ? null
+    : faceTexture(link,imported[index],printFiltering,projectFont));
   const volleyballMap = volleyballTexture();
   const metal = new THREE.MeshStandardMaterial({color:0xcdd6e1, metalness:.95, roughness:.23,
     bumpMap:steelGrain, bumpScale:.006, envMapIntensity:1.45});
