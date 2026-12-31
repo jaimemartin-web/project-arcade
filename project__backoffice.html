@@ -24,8 +24,8 @@ Estructura general:
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.min.css">
     <link rel='stylesheet' href='css/main.css'>
     <script src="js/main.js" defer></script>
-    <link rel="stylesheet" href="css/arcade-case.css?v=case-header">
-    <script src="js/arcade-case.js?v=es" defer></script>
+    <link rel="stylesheet" href="css/arcade-case.css?v=evidence">
+    <script src="js/arcade-case.js?v=evidence" defer></script>
 
     <!-- Favicons -->
     <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
@@ -105,7 +105,9 @@ Estructura general:
                 </div>
             </div>
  
-             <!-- Imagen hero -->
+             <p class="case-role">I redesigned the controls and transaction feedback on a handheld terminal used by gas station attendants.</p>
+
+            <!-- Imagen hero -->
             <figure class="cs-hero__cover">
                 <picture>
                     <source srcset="media/backoffice__banner.webp" type="image/webp">
@@ -283,39 +285,59 @@ Estructura general:
  
            <!-- Grid decisions -->
             <div class="cs-decisions-grid">
- 
+
                 <article class="cs-decision">
                     <div class="cs-decision__number">A</div>
-                    <h3 class="cs-decision__title">Usability under constraints</h3>
-                    <p class="cs-decision__body">The interface was optimized for small screens and challenging usage conditions. Touch targets, spacing, and input fields were redesigned to ensure accessibility and ease of use.</p>
+                    <h3 class="cs-decision__title">Finding an operation</h3>
+                    <p class="cs-decision__body">The earlier screen showed a single grid of shortcuts. I grouped the redesign by task, with sales and inventory under separate headings and a search field for finding a specific operation.</p>
                     <figure class="cs-decision__image">
-                        <picture>
-                            <source srcset="media/backoffice__02.webp" type="image/webp">
-                            <img src="media/backoffice__02.webp" type="image/webp" alt="Back-office user interface screens before and after the redesign" width="800" height="500" loading="lazy">
-                        </picture>
+                        <div class="case-comparison">
+                          <div class="case-comparison__item">
+                            <span>Before</span>
+                            <picture style="--ratio:451/657;--scale:319.29%;--offset-x:-43.02%;--offset-y:-16.89%">
+                              <img src="media/backoffice__04.webp" alt="Operations screen with a single grid of shortcuts" loading="lazy">
+                            </picture>
+                          </div>
+                          <div class="case-comparison__item">
+                            <span>Redesign</span>
+                            <picture style="--ratio:502/731;--scale:286.85%;--offset-x:-149.80%;--offset-y:-14.36%">
+                              <img src="media/backoffice__04.webp" alt="Redesigned operations screen with search and categories" loading="lazy">
+                            </picture>
+                          </div>
+                        </div>
                     </figure>
                 </article>
- 
+
                 <article class="cs-decision">
                     <div class="cs-decision__number">B</div>
-                    <h3 class="cs-decision__title">Visual clarity and feedback</h3>
-                    <p class="cs-decision__body">The system lacked clear feedback, making interactions uncertain. Visual states and modals were redesigned to clearly communicate actions, errors, and system responses.</p>
+                    <h3 class="cs-decision__title">Entering the sale amount</h3>
+                    <p class="cs-decision__body">I gave the amount its own screen, with preset amounts, a numeric keypad and a dedicated continue button. The layout keeps the amount visible while the attendant enters it.</p>
+                    <figure class="cs-decision__image">
+                        <div class="case-comparison">
+                          <div class="case-comparison__item">
+                            <span>Amount and shortcuts</span>
+                            <picture style="--ratio:287/217;--scale:540.07%;--offset-x:-165.51%;--offset-y:-313.36%">
+                              <img src="media/backoffice__02.webp" alt="Sale amount and preset amounts" loading="lazy">
+                            </picture>
+                          </div>
+                          <div class="case-comparison__item">
+                            <span>Keypad and continue</span>
+                            <picture style="--ratio:287/222;--scale:540.07%;--offset-x:-165.51%;--offset-y:-404.95%">
+                              <img src="media/backoffice__02.webp" alt="Numeric keypad with a continue button" loading="lazy">
+                            </picture>
+                          </div>
+                        </div>
+                    </figure>
+                </article>
+
+                <article class="cs-decision">
+                    <div class="cs-decision__number">C</div>
+                    <h3 class="cs-decision__title">A visual language for system messages</h3>
+                    <p class="cs-decision__body">I designed distinct variants for warnings, errors, information and success. The library uses sample content to show how the icon and color distinguish each state.</p>
                     <figure class="cs-decision__image">
                         <picture>
                             <source srcset="media/backoffice__03.webp" type="image/webp">
                             <img src="media/backoffice__03.jpg" alt="Back-office pop ups before and after the redesign" width="800" height="500" loading="lazy">
-                        </picture>
-                    </figure>
-                </article>
- 
-                <article class="cs-decision">
-                    <div class="cs-decision__number">C</div>
-                    <h3 class="cs-decision__title">Structure and navigation</h3>
-                    <p class="cs-decision__body">Navigation and task organization were restructured to reduce cognitive load. Operations were grouped and prioritized, improving scanability and efficiency.</p>
-                    <figure class="cs-decision__image">
-                        <picture>
-                            <source srcset="media/backoffice__04.webp" type="image/webp">
-                            <img src="media/backoffice__04.jpg" alt="Back-office operations section before and after the redesign load board" width="800" height="500" loading="lazy">
                         </picture>
                     </figure>
                 </article>

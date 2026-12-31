@@ -24,8 +24,8 @@ Estructura general:
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.min.css">
     <link rel='stylesheet' href='../css/main.css'>
     <script src="../js/main.js" defer></script>
-    <link rel="stylesheet" href="../css/arcade-case.css?v=case-header">
-    <script src="../js/arcade-case.js?v=es" defer></script>
+    <link rel="stylesheet" href="../css/arcade-case.css?v=evidence">
+    <script src="../js/arcade-case.js?v=evidence" defer></script>
 
     <!-- Favicons -->
     <link rel="icon" href="../media/favicon.svg" type="image/svg+xml">
@@ -104,6 +104,8 @@ Estructura general:
                     <span class="cs-hero__info-value">Consware</span>
                 </div>
             </div>
+
+            <p class="case-role">Diseñé cómo crear una solicitud de carga y consultar su estado. Trabajé con el cliente y desarrollo sobre la plataforma existente.</p>
 
             <!-- Imagen hero -->
             <figure class="cs-hero__cover">
@@ -249,13 +251,13 @@ Estructura general:
                 <source srcset="../media/e-cargo__01.webp" type="image/webp">
                 <img
                     src="../media/e-cargo__01.jpg"
-                    alt="Wireframes y pantallas finales de inicio de sesión y usuarios de E-Cargo"
+                    alt="Exploraciones de acceso y gestión de usuarios"
                     width="1600"
                     height="900"
                     loading="lazy"
                 >
             </picture>
-            <figcaption>Wireframes de Inicio y Usuarios</figcaption>
+            <figcaption>Exploraciones de acceso y gestión de usuarios</figcaption>
         </figure>
 
         <!-- ======================================================= -->
@@ -270,7 +272,7 @@ Estructura general:
                 </div>
 
                 <div class="cs-section__content-col">
-                    <h2 class="cs-section__heading">Una solicitud guiada y un panel fácil de revisar</h2>
+                    <h2 class="cs-section__heading">Dónde iniciar una solicitud y cómo seguir un envío</h2>
                 </div>
 
             </div>
@@ -280,22 +282,10 @@ Estructura general:
 
                 <article class="cs-decision">
                     <div class="cs-decision__number">A</div>
-                    <h3 class="cs-decision__title">Flujos guiados</h3>
-                    <p class="cs-decision__body">Las tareas se dividieron en pasos guiados para presentar la información cuando el usuario la necesita.</p>
+                    <h3 class="cs-decision__title">Iniciar una solicitud</h3>
+                    <p class="cs-decision__body">Di a «Nueva solicitud» un lugar fijo en el menú lateral y volví a mostrarla en Inicio. Así se puede empezar otra solicitud mientras se consultan las operaciones en curso.</p>
                     <figure class="cs-decision__image">
-                        <picture>
-                            <source srcset="../media/e-cargo__02.webp" type="image/webp">
-                            <img src="../media/e-cargo__02.jpg" alt="Pantalla de seguimiento de una operación en E-Cargo" width="800" height="500" loading="lazy">
-                        </picture>
-                    </figure>
-                </article>
-
-                <article class="cs-decision">
-                    <div class="cs-decision__number">B</div>
-                    <h3 class="cs-decision__title">Jerarquía visual clara</h3>
-                    <p class="cs-decision__body">Crear una solicitud se convirtió en una acción destacada. El panel organiza la información operativa en secciones fáciles de revisar para que el usuario pueda identificar el estado de los envíos y priorizar tareas.</p>
-                    <figure class="cs-decision__image">
-                        <picture>
+                        <picture class="case-image-focus" style="--ratio:1260/440;--scale:114.29%;--offset-x:-7.14%;--offset-y:-42.05%">
                             <source srcset="../media/e-cargo__04.webp" type="image/webp">
                             <img src="../media/e-cargo__04.jpg" alt="Pantalla de inicio de E-Cargo" width="800" height="500" loading="lazy">
                         </picture>
@@ -303,9 +293,21 @@ Estructura general:
                 </article>
 
                 <article class="cs-decision">
+                    <div class="cs-decision__number">B</div>
+                    <h3 class="cs-decision__title">Seguir un envío</h3>
+                    <p class="cs-decision__body">Reuní el avance, los eventos con hora y el mapa de la ruta. La línea de tiempo marca el punto actual del viaje y muestra las próximas paradas.</p>
+                    <figure class="cs-decision__image">
+                        <picture class="case-image-focus" style="--ratio:1150/700;--scale:173.91%;--offset-x:-33.04%;--offset-y:-73%">
+                            <source srcset="../media/e-cargo__02.webp" type="image/webp">
+                            <img src="../media/e-cargo__02.jpg" alt="Pantalla de seguimiento de una operación en E-Cargo" width="800" height="500" loading="lazy">
+                        </picture>
+                    </figure>
+                </article>
+
+                <article class="cs-decision">
                     <div class="cs-decision__number">C</div>
-                    <h3 class="cs-decision__title">Coherencia entre perfiles</h3>
-                    <p class="cs-decision__body">Un sistema de diseño compartido permitió reutilizar componentes y patrones en distintos roles de la plataforma.</p>
+                    <h3 class="cs-decision__title">Componentes para varios perfiles</h3>
+                    <p class="cs-decision__body">Definí componentes para acciones y estados que se repetían entre perfiles. La biblioteca muestra cómo se organizan los campos, los avisos y los indicadores de estado.</p>
                     <figure class="cs-decision__image">
                         <picture>
                             <source srcset="../media/e-cargo__03.webp" type="image/webp">

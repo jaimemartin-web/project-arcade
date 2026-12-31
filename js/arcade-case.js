@@ -10,26 +10,29 @@ showcase.className = "showcase";
 showcase.innerHTML = `
   <div class="showcase-layout">
     <figure class="showcase-panel" id="showcase-panel">
-      <picture></picture>
-      <figcaption aria-live="polite"><h3></h3><p></p></figcaption>
+      <div class="showcase-media"></div>
+      <figcaption><div aria-live="polite"><h3></h3><p></p></div><a class="showcase-original" target="_blank" rel="noopener">${text("Open full image (new tab)","Abrir imagen completa (nueva pestaña)")}</a></figcaption>
     </figure>
     <div class="showcase-list" aria-label="${text("Choose a design decision","Elige una decisión de diseño")}" role="group"></div>
   </div>
 `;
-const preview = showcase.querySelector("picture");
+const preview = showcase.querySelector(".showcase-media");
 const caption = showcase.querySelector("figcaption");
+const originalLink = caption.querySelector(".showcase-original");
 const detailControls = showcase.querySelector(".showcase-list");
 const illustrations = [...main.querySelectorAll(".cs-decision")].map(decision => ({
   title: decision.querySelector(".cs-decision__title").textContent,
   description: decision.querySelector(".cs-decision__body"),
-  picture: decision.querySelector("picture"),
-})).filter(detail => detail.picture);
+  media: decision.querySelector(".case-comparison, picture"),
+})).filter(detail => detail.media);
 
 function showDetail(index, animate) {
   const detail = illustrations[index];
-  const image = detail.picture.cloneNode(true);
-  image.querySelector("img").loading = "eager";
-  preview.replaceChildren(...image.childNodes);
+  const media = detail.media.cloneNode(true);
+  const original = media.querySelector("source")?.getAttribute("srcset") ?? media.querySelector("img").getAttribute("src");
+  media.querySelectorAll("img").forEach(image => { image.loading = "eager"; });
+  preview.replaceChildren(media);
+  originalLink.href = original;
   caption.querySelector("h3").textContent = detail.title;
   caption.querySelector("p").replaceChildren(...(detail.description?.cloneNode(true).childNodes ?? []));
   [...detailControls.children].forEach((button, position) => {

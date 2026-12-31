@@ -197,8 +197,6 @@ function volleyballTexture() {
   return map;
 }
 
-const desktopPrizeDepths = [-1.3,.43,-.88,.57,-.98];
-
 export async function createCabinet(chamber, links, { lost, settled, replay = true } = {}) {
   const canvas = document.createElement("canvas");
   canvas.className = "cabinet-canvas";
@@ -387,14 +385,12 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
   let task, joint, heldCube, heldRest, handle = 0, last = 0, activeUntil = 0, dead = false;
   let accumulator = 0;
   let quietTime = 0;
-  let renderScale = 1;
   let slowFrames = 0;
   let arrival = 0;
   let parkingProgress = 1;
   let hasEntered = !replay;
   let started = false;
   let winchSpeed = 0;
-  let customDepths;
 
   function body(shape, mass, group, mask, position) {
     const entity = new CANNON.Body({
@@ -472,15 +468,6 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     return {object,innerLight:core,materials:[resin,core,print]};
   }
 
-  function keepPrizeNearAnchor(cube) {
-    const body = cube.cubeBody;
-    const reach = responsive.compact ? cube.size*.17 : cube.size*.44;
-    const x = clamp(body.position.x,cube.anchorX-reach,cube.anchorX+reach);
-    const z = clamp(body.position.z,cube.anchorZ-reach,cube.anchorZ+reach);
-    if (x!==body.position.x) {body.position.x=x;body.velocity.x=0;body.aabbNeedsUpdate=true;}
-    if (z!==body.position.z) {body.position.z=z;body.velocity.z=0;body.aabbNeedsUpdate=true;}
-  }
-
   function layout(arriving) {
     if (roomGroup) {
       scene.remove(roomGroup);
@@ -547,14 +534,12 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
 
     const positions = compact
       ? [[.25,-2.86,1.90],[.75,-2.8,1.90],[.205,1.24,.60],[.50,2.38,.44],[.795,1.24,.60],[.53,-.43,1.62]]
-      : [[.16,desktopPrizeDepths[0],.89],[.33,desktopPrizeDepths[1],.83],[.50,desktopPrizeDepths[2],.98],
-        [.67,desktopPrizeDepths[3],.85],[.84,desktopPrizeDepths[4],.72],[.74,2.53,1.02]];
+      : [[.16,-1.3,.89],[.33,.43,.83],[.50,-.88,.98],[.67,.57,.85],[.84,-.98,.72],[.74,2.53,1.02]];
     const composition = Math.min(1,1.72/camera.aspect);
     const baseSize = compact ? clamp(worldX(.82,1.8),.72,1.40) : 1.80;
     const decals = prizePrints(compact);
     cubes = links.map((link,index) => {
-      const [unit,defaultDepth,support] = positions[index];
-      const depth = responsive.canAdjustDepth ? (customDepths?.[index] ?? defaultDepth) : defaultDepth;
+      const [unit,depth,support] = positions[index];
       const x=worldX(.5+(unit-.5)*composition,depth);
       const near = compact && index>=2;
       const isBall = link.id==="volleyball-prize";
@@ -606,13 +591,6 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       if (!world.hasActiveBodies) break;
     }
     cubes.forEach(({cubeBody,isBall}) => {if (!isBall) world.addBody(cubeBody);});
-    if (customDepths && responsive.canAdjustDepth) {
-      for (let step=0; step<160; step++) {
-        world.step(FIXED_STEP);
-        cubes.forEach(keepPrizeNearAnchor);
-        if (!world.hasActiveBodies) break;
-      }
-    }
     const rail = arriving ? PARK_HEIGHT : RAIL_HEIGHT;
     trolley = body(new CANNON.Sphere(.01),0,0,0,[0,rail,0]);
     trolley.type = CANNON.Body.KINEMATIC;
@@ -644,17 +622,17 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     const height = chamber.clientHeight;
     if (!width || !height || (width===responsive.width && height===responsive.height)) return;
     const compact = width/height < 1;
-    const canAdjustDepth = !compact && width >= 900;
     const widthBand = Math.ceil(width/height * 4);
-    const rebuild = compact !== responsive.compact || widthBand !== responsive.widthBand ||
-      (customDepths && canAdjustDepth !== responsive.canAdjustDepth) || !world;
+    const rebuild = compact !== responsive.compact || widthBand !== responsive.widthBand || !world;
     if (rebuild && (task || joint)) cancel();
     responsive.compact = compact;
-    responsive.canAdjustDepth = canAdjustDepth;
     responsive.widthBand = widthBand;
     responsive.width = width;
     responsive.height = height;
-    setRenderQuality(false);
+    const density = Math.min(2,Math.max(1.25,devicePixelRatio || 1));
+    const pixelBudget = compact ? 1600000 : 3600000;
+    const pixelRatio = Math.min(density,Math.sqrt(pixelBudget/(width*height)));
+    renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width,height,false);
     camera.aspect = width/height;
     const textureAspect = backdrop.image.width/backdrop.image.height;
@@ -666,13 +644,6 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     camera.updateMatrixWorld();
     if (rebuild) layout(!hasEntered);
     if (started) wake(3100);
-  }
-
-  function setRenderQuality(still) {
-    const density = devicePixelRatio || 1;
-    const pixelRatio = still ? Math.min(2,Math.max(1.3,density))
-      : Math.max(.75,renderScale*Math.min(density,responsive.compact ? 1.55 : 1.65));
-    if (Math.abs(renderer.getPixelRatio()-pixelRatio)>.01) renderer.setPixelRatio(pixelRatio);
   }
 
   function updateAim() {
@@ -1017,8 +988,9 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     const elapsed = last ? (time-last)/1000 : FIXED_STEP;
     const dt = clamp(elapsed,.001,.20);
     slowFrames = elapsed > .045 ? slowFrames+1 : 0;
-    if (slowFrames >= 5 && renderScale > .65) {
-      renderScale = Math.max(.65,renderScale-.175);
+    if (slowFrames >= 5 && renderer.transmissionResolutionScale > .40) {
+      // Lower the refraction buffer while keeping the visible scene and prize prints sharp.
+      renderer.transmissionResolutionScale = .40;
       slowFrames = 0;
     }
     last = time;
@@ -1044,7 +1016,12 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     }
     for(const cube of cubes) {
       if(cube===heldCube) continue;
-      keepPrizeNearAnchor(cube);
+      const body=cube.cubeBody;
+      const reach=responsive.compact ? cube.size*.17 : cube.size*.44;
+      const x=clamp(body.position.x,cube.anchorX-reach,cube.anchorX+reach);
+      const z=clamp(body.position.z,cube.anchorZ-reach,cube.anchorZ+reach);
+      if(x!==body.position.x) {body.position.x=x;body.velocity.x=0;body.aabbNeedsUpdate=true;}
+      if(z!==body.position.z) {body.position.z=z;body.velocity.z=0;body.aabbNeedsUpdate=true;}
     }
     if (arrival > 0) {
       arrival=Math.max(parkingProgress < 1 ? .01 : 0,arrival-dt);
@@ -1091,7 +1068,6 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       (!joint && trolleyError > .028);
     quietTime = movingClaw ? 0 : quietTime+dt;
     const keepRunning = task || arrival > 0 || lightMoving || quietTime < .24 || time < activeUntil;
-    setRenderQuality(!keepRunning);
     drawSuspension();
     renderer.render(scene,camera);
     if (keepRunning) handle = requestAnimationFrame(frame);
@@ -1146,16 +1122,6 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
   }
   document.addEventListener("visibilitychange",visibilityChanged);
   return {
-    defaultPrizeDepths: [...desktopPrizeDepths],
-    setPrizeDepths(depths) {
-      if (!started || dead || !responsive.canAdjustDepth) return false;
-      cancel();
-      customDepths = [...depths];
-      hasEntered = true;
-      layout(false);
-      wake(1600);
-      return true;
-    },
     start() {
       if (started || dead) return;
       started = true;

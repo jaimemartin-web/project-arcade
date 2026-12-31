@@ -24,8 +24,8 @@ Estructura general:
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.min.css">
     <link rel='stylesheet' href='css/main.css'>
     <script src="js/main.js" defer></script>
-    <link rel="stylesheet" href="css/arcade-case.css?v=case-header">
-    <script src="js/arcade-case.js?v=es" defer></script>
+    <link rel="stylesheet" href="css/arcade-case.css?v=evidence">
+    <script src="js/arcade-case.js?v=evidence" defer></script>
 
     <!-- Favicons -->
     <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
@@ -105,6 +105,8 @@ Estructura general:
                 </div>
             </div>
  
+            <p class="case-role">I designed a reusable Liferay template that makes tuition, curriculum and faculty easier to find across academic programs.</p>
+
             <!-- Imagen hero -->
             <figure class="cs-hero__cover">
                 <picture>
@@ -255,8 +257,8 @@ Estructura general:
                         <li class="cs-timeline__item">
                             <div class="cs-timeline__marker"></div>
                             <div class="cs-timeline__body">
-                                <h3>Iteration & validation</h3>
-                                <p>User testing compared the previous vs redesigned experience.</p>
+                                <h3>Comparing versions</h3>
+                                <p>I compared the existing pages with the proposed structure, focusing on where students would find tuition, curriculum and faculty.</p>
                             </div>
                         </li>
                     </ol>
@@ -285,11 +287,33 @@ Estructura general:
  
             <!-- Grid de decisions -->
             <div class="cs-decisions-grid">
- 
+
                 <article class="cs-decision">
                     <div class="cs-decision__number">A</div>
-                    <h3 class="cs-decision__title">Hero simplification</h3>
-                    <p class="cs-decision__body">The initial hero overwhelmed users with a long form. It was moved to the end, replacing it with a simple “Contact” CTA. Users first understand, then act.</p>
+                    <h3 class="cs-decision__title">Tuition and curriculum on mobile</h3>
+                    <p class="cs-decision__body">In Business Administration, students can see the tuition amount below the program introduction and open a semester overview in the curriculum section.</p>
+                    <figure class="cs-decision__image">
+                        <div class="case-comparison">
+                          <div class="case-comparison__item">
+                            <span>Tuition</span>
+                            <picture style="--ratio:379/470;--scale:474.93%;--offset-x:-16.09%;--offset-y:-88.94%">
+                              <img src="media/uninorte__07.webp" alt="Business Administration on mobile, with tuition below the main contact button" loading="lazy">
+                            </picture>
+                          </div>
+                          <div class="case-comparison__item">
+                            <span>Curriculum</span>
+                            <picture style="--ratio:379/470;--scale:474.93%;--offset-x:-130.08%;--offset-y:-103.62%">
+                              <img src="media/uninorte__07.webp" alt="Mobile curriculum section and brochure download" loading="lazy">
+                            </picture>
+                          </div>
+                        </div>
+                    </figure>
+                </article>
+
+                <article class="cs-decision">
+                    <div class="cs-decision__number">B</div>
+                    <h3 class="cs-decision__title">Replacing the opening form with a contact link</h3>
+                    <p class="cs-decision__body">The earlier example shows the Applied Statistics master’s program with a form in the opening section. The redesigned Business Administration example shows the shared pattern: a short contact link above the full form farther down the page.</p>
                     <figure class="cs-decision__image">
                         <picture>
                             <source srcset="media/uninorte__02.webp" type="image/webp">
@@ -297,9 +321,9 @@ Estructura general:
                         </picture>
                     </figure>
                 </article>
- 
+
                 <article class="cs-decision">
-                    <div class="cs-decision__number">B</div>
+                    <div class="cs-decision__number">C</div>
                     <h3 class="cs-decision__title">Reducing cognitive load</h3>
                     <p class="cs-decision__body">Multiple primary buttons created confusion. These were reduced to secondary actions, while pricing was shown upfront. Less noise, faster decisions.</p>
                     <figure class="cs-decision__image">
@@ -309,9 +333,9 @@ Estructura general:
                         </picture>
                     </figure>
                 </article>
- 
+
                 <article class="cs-decision">
-                    <div class="cs-decision__number">C</div>
+                    <div class="cs-decision__number">D</div>
                     <h3 class="cs-decision__title">Professors section redesign</h3>
                     <p class="cs-decision__body">The original grid created long vertical scrolling. It was redesigned as a horizontal carousel with quick summaries and access to full profiles. More scannable, less space.</p>
                     <figure class="cs-decision__image">
@@ -323,7 +347,7 @@ Estructura general:
                 </article>
 
                 <article class="cs-decision">
-                    <div class="cs-decision__number">D</div>
+                    <div class="cs-decision__number">E</div>
                     <h3 class="cs-decision__title">Curriculum structure redesign</h3>
                     <p class="cs-decision__body">The curriculum didn’t scale well and felt disconnected from the rest of the page. It was redesigned using semester-based cards with horizontal navigation and a download option. Flexible, scalable, and easier to explore.</p>
                     <figure class="cs-decision__image">
@@ -335,25 +359,13 @@ Estructura general:
                 </article>
 
                 <article class="cs-decision">
-                    <div class="cs-decision__number">E</div>
+                    <div class="cs-decision__number">F</div>
                     <h3 class="cs-decision__title">Navigation optimization</h3>
                     <p class="cs-decision__body">A section-based navigation was added to allow users to jump between key areas without excessive scrolling. Faster access to information.</p>
                     <figure class="cs-decision__image">
                         <picture>
                             <source srcset="media/uninorte__06.webp" type="image/webp">
                             <img src="media/uninorte__06.jpg" alt="Website header with section-based navigation and mobile menu with hamburger interaction" width="800" height="500" loading="lazy">
-                        </picture>
-                    </figure>
-                </article>
-
-                <article class="cs-decision">
-                    <div class="cs-decision__number">F</div>
-                    <h3 class="cs-decision__title">Responsive-first approach</h3>
-                    <p class="cs-decision__body">The entire system was designed to work seamlessly across devices, prioritizing mobile usability and component adaptability. Consistent experience everywhere.</p>
-                    <figure class="cs-decision__image">
-                        <picture>
-                            <source srcset="media/uninorte__07.webp" type="image/webp">
-                            <img src="media/uninorte__07.jpg" alt="Responsive design showing the academic program page across multiple mobile screens" width="800" height="500" loading="lazy">
                         </picture>
                     </figure>
                 </article>
@@ -374,7 +386,7 @@ Estructura general:
  
                 <div class="cs-section__content-col">
                     <h2 class="cs-section__heading">What the new template makes available</h2>
-                    <p>The redesign was compared with the previous pages in user testing. The case shows the template changes that helped students find and compare information.</p>
+                    <p>The prototype illustrates where prospective students can find comparable information in the shared template.</p>
 
                     <ul class="case-outcomes">
                         <li>Pricing and financing are easier to locate in the page structure.</li>

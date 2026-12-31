@@ -24,8 +24,8 @@ Estructura general:
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.min.css">
     <link rel='stylesheet' href='../css/main.css'>
     <script src="../js/main.js" defer></script>
-    <link rel="stylesheet" href="../css/arcade-case.css?v=case-header">
-    <script src="../js/arcade-case.js?v=es" defer></script>
+    <link rel="stylesheet" href="../css/arcade-case.css?v=evidence">
+    <script src="../js/arcade-case.js?v=evidence" defer></script>
 
     <!-- Favicons -->
     <link rel="icon" href="../media/favicon.svg" type="image/svg+xml">
@@ -104,6 +104,8 @@ Estructura general:
                     <span class="cs-hero__info-value">Universidad del Norte</span>
                 </div>
             </div>
+
+            <p class="case-role">Diseñé una plantilla reutilizable en Liferay para que los estudiantes encuentren la matrícula, el plan de estudios y los docentes de cada programa.</p>
 
             <!-- Imagen hero -->
             <figure class="cs-hero__cover">
@@ -255,8 +257,8 @@ Estructura general:
                         <li class="cs-timeline__item">
                             <div class="cs-timeline__marker"></div>
                             <div class="cs-timeline__body">
-                                <h3>Iteración & validación</h3>
-                                <p>Las pruebas con usuarios compararon las páginas anteriores con el nuevo diseño.</p>
+                                <h3>Comparar versiones</h3>
+                                <p>Comparé las páginas anteriores con la estructura propuesta para revisar dónde se encontraban la matrícula, el plan de estudios y los docentes.</p>
                             </div>
                         </li>
                     </ol>
@@ -288,8 +290,30 @@ Estructura general:
 
                 <article class="cs-decision">
                     <div class="cs-decision__number">A</div>
-                    <h3 class="cs-decision__title">Simplificar la sección inicial</h3>
-                    <p class="cs-decision__body">El formulario largo pasó al final de la página. Al inicio quedó un enlace de contacto, de modo que el estudiante puede leer sobre el programa antes de dejar sus datos.</p>
+                    <h3 class="cs-decision__title">Matrícula y plan de estudios en móvil</h3>
+                    <p class="cs-decision__body">En Administración de Empresas, la matrícula aparece debajo de la presentación del programa y el plan de estudios permite consultar los semestres.</p>
+                    <figure class="cs-decision__image">
+                        <div class="case-comparison">
+                          <div class="case-comparison__item">
+                            <span>Matrícula</span>
+                            <picture style="--ratio:379/470;--scale:474.93%;--offset-x:-16.09%;--offset-y:-88.94%">
+                              <img src="../media/uninorte__07.webp" alt="Administración de Empresas en móvil, con la matrícula debajo del botón de contacto" loading="lazy">
+                            </picture>
+                          </div>
+                          <div class="case-comparison__item">
+                            <span>Plan de estudios</span>
+                            <picture style="--ratio:379/470;--scale:474.93%;--offset-x:-130.08%;--offset-y:-103.62%">
+                              <img src="../media/uninorte__07.webp" alt="Plan de estudios en móvil con descarga del folleto" loading="lazy">
+                            </picture>
+                          </div>
+                        </div>
+                    </figure>
+                </article>
+
+                <article class="cs-decision">
+                    <div class="cs-decision__number">B</div>
+                    <h3 class="cs-decision__title">Un acceso de contacto en lugar del formulario inicial</h3>
+                    <p class="cs-decision__body">El ejemplo anterior es la Maestría en Estadística Aplicada, con un formulario al abrir la página. El rediseño muestra Administración de Empresas: un acceso breve de contacto arriba y el formulario más abajo.</p>
                     <figure class="cs-decision__image">
                         <picture>
                             <source srcset="../media/uninorte__02.webp" type="image/webp">
@@ -299,7 +323,7 @@ Estructura general:
                 </article>
 
                 <article class="cs-decision">
-                    <div class="cs-decision__number">B</div>
+                    <div class="cs-decision__number">C</div>
                     <h3 class="cs-decision__title">Reducir la carga de información</h3>
                     <p class="cs-decision__body">Pasé varias acciones a un nivel secundario y mostré el costo al inicio para facilitar la comparación.</p>
                     <figure class="cs-decision__image">
@@ -311,7 +335,7 @@ Estructura general:
                 </article>
 
                 <article class="cs-decision">
-                    <div class="cs-decision__number">C</div>
+                    <div class="cs-decision__number">D</div>
                     <h3 class="cs-decision__title">Rediseñar la sección de docentes</h3>
                     <p class="cs-decision__body">Sustituí la cuadrícula larga por un carrusel horizontal con reseñas breves y acceso a los perfiles completos.</p>
                     <figure class="cs-decision__image">
@@ -323,7 +347,7 @@ Estructura general:
                 </article>
 
                 <article class="cs-decision">
-                    <div class="cs-decision__number">D</div>
+                    <div class="cs-decision__number">E</div>
                     <h3 class="cs-decision__title">Organizar el plan de estudios</h3>
                     <p class="cs-decision__body">El plan se reorganizó en tarjetas por semestre, con navegación horizontal y una opción de descarga.</p>
                     <figure class="cs-decision__image">
@@ -335,25 +359,13 @@ Estructura general:
                 </article>
 
                 <article class="cs-decision">
-                    <div class="cs-decision__number">E</div>
+                    <div class="cs-decision__number">F</div>
                     <h3 class="cs-decision__title">Mejorar la navegación</h3>
                     <p class="cs-decision__body">Una navegación por secciones permite saltar a la información clave de la página.</p>
                     <figure class="cs-decision__image">
                         <picture>
                             <source srcset="../media/uninorte__06.webp" type="image/webp">
                             <img src="../media/uninorte__06.jpg" alt="Encabezado con navegación por secciones y menú móvil" width="800" height="500" loading="lazy">
-                        </picture>
-                    </figure>
-                </article>
-
-                <article class="cs-decision">
-                    <div class="cs-decision__number">F</div>
-                    <h3 class="cs-decision__title">Diseñar primero para móvil</h3>
-                    <p class="cs-decision__body">La estructura y sus componentes se adaptan a distintos tamaños de pantalla para conservar el orden de la información.</p>
-                    <figure class="cs-decision__image">
-                        <picture>
-                            <source srcset="../media/uninorte__07.webp" type="image/webp">
-                            <img src="../media/uninorte__07.jpg" alt="Página del programa académico en distintos tamaños de pantalla móvil" width="800" height="500" loading="lazy">
                         </picture>
                     </figure>
                 </article>
@@ -374,7 +386,7 @@ Estructura general:
 
                 <div class="cs-section__content-col">
                     <h2 class="cs-section__heading">Qué permite consultar la nueva plantilla</h2>
-                    <p>En las pruebas con usuarios se comparó el rediseño con las páginas anteriores. Este caso muestra los cambios de la plantilla que ayudaron a localizar y comparar información.</p>
+                    <p>El prototipo muestra qué información queda al alcance de los futuros estudiantes con la plantilla compartida.</p>
 
                     <ul class="case-outcomes">
                         <li>Los costos y la financiación tienen un lugar más fácil de encontrar.</li>

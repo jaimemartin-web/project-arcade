@@ -24,8 +24,8 @@ Estructura general:
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.min.css">
     <link rel='stylesheet' href='css/main.css'>
     <script src="js/main.js" defer></script>
-    <link rel="stylesheet" href="css/arcade-case.css?v=case-header">
-    <script src="js/arcade-case.js?v=es" defer></script>
+    <link rel="stylesheet" href="css/arcade-case.css?v=evidence">
+    <script src="js/arcade-case.js?v=evidence" defer></script>
 
     <!-- Favicons -->
     <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
@@ -105,6 +105,8 @@ Estructura general:
                 </div>
             </div>
  
+            <p class="case-role">I designed how shippers create a request and check its status, working with the client and developers on the existing platform.</p>
+
             <!-- Imagen hero -->
             <figure class="cs-hero__cover">
                 <picture>
@@ -249,13 +251,13 @@ Estructura general:
                 <source srcset="media/e-cargo__01.webp" type="image/webp">
                 <img
                     src="media/e-cargo__01.jpg"
-                    alt="E-Cargo — wireframes to Final Screens (Log-in and Users sections)"
+                    alt="Early sign-in and user management screens"
                     width="1600"
                     height="900"
                     loading="lazy"
                 >
             </picture>
-            <figcaption>Wireframes for “Home” and “Users” sections</figcaption>
+            <figcaption>Explorations for sign-in and user management</figcaption>
         </figure>
  
         <!-- ======================================================= -->
@@ -270,42 +272,42 @@ Estructura general:
                 </div>
  
                 <div class="cs-section__content-col">
-                    <h2 class="cs-section__heading">A guided request and a scannable dashboard</h2>
+                    <h2 class="cs-section__heading">Starting a request and keeping track of a shipment</h2>
                 </div>
  
             </div>
  
             <!-- Grid decisions -->
             <div class="cs-decisions-grid">
- 
+
                 <article class="cs-decision">
                     <div class="cs-decision__number">A</div>
-                    <h3 class="cs-decision__title">Guided workflows</h3>
-                    <p class="cs-decision__body">Instead of exposing all complexity at once, tasks were structured into guided steps to reduce cognitive load.</p>
+                    <h3 class="cs-decision__title">Starting a new request</h3>
+                    <p class="cs-decision__body">I gave “New request” a dedicated place in the sidebar and repeated it on the home screen. The dashboard keeps that action visible alongside the operations the shipper already has in progress.</p>
                     <figure class="cs-decision__image">
-                        <picture>
-                            <source srcset="media/e-cargo__02.webp" type="image/webp">
-                            <img src="media/e-cargo__02.jpg" alt="e-cargo screen showing the process of tracking an operation" width="800" height="500" loading="lazy">
-                        </picture>
-                    </figure>
-                </article>
- 
-                <article class="cs-decision">
-                    <div class="cs-decision__number">B</div>
-                    <h3 class="cs-decision__title">Clear hierarchy</h3>
-                    <p class="cs-decision__body">The interface was structured to guide attention through clear visual hierarchy. Primary actions, such as creating a new request, are prominently displayed, while operational data is organized into scannable sections that allow users to quickly understand system status and prioritize tasks.</p>
-                    <figure class="cs-decision__image">
-                        <picture>
+                        <picture class="case-image-focus" style="--ratio:1260/440;--scale:114.29%;--offset-x:-7.14%;--offset-y:-42.05%">
                             <source srcset="media/e-cargo__04.webp" type="image/webp">
                             <img src="media/e-cargo__04.jpg" alt="e-cargo home interface" width="800" height="500" loading="lazy">
                         </picture>
                     </figure>
                 </article>
- 
+
+                <article class="cs-decision">
+                    <div class="cs-decision__number">B</div>
+                    <h3 class="cs-decision__title">Tracking a shipment</h3>
+                    <p class="cs-decision__body">The tracking view combines progress, time-stamped events and a route map. The timeline marks the current point in the journey and shows upcoming stops.</p>
+                    <figure class="cs-decision__image">
+                        <picture class="case-image-focus" style="--ratio:1150/700;--scale:173.91%;--offset-x:-33.04%;--offset-y:-73%">
+                            <source srcset="media/e-cargo__02.webp" type="image/webp">
+                            <img src="media/e-cargo__02.jpg" alt="e-cargo screen showing the process of tracking an operation" width="800" height="500" loading="lazy">
+                        </picture>
+                    </figure>
+                </article>
+
                 <article class="cs-decision">
                     <div class="cs-decision__number">C</div>
-                    <h3 class="cs-decision__title">System consistency</h3>
-                    <p class="cs-decision__body">A shared design system was introduced to ensure consistency across a complex multi-role platform. Reusable components and patterns allowed the interface to scale while maintaining clarity and coherence.</p>
+                    <h3 class="cs-decision__title">Components across roles</h3>
+                    <p class="cs-decision__body">I defined shared components for recurring actions and states. The library shows how inputs, alerts and status indicators fit together.</p>
                     <figure class="cs-decision__image">
                         <picture>
                             <source srcset="media/e-cargo__03.webp" type="image/webp">

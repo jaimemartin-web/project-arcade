@@ -24,8 +24,6 @@ const workMenu = cabinet.querySelector(".work-menu");
 const workSummary = workMenu.querySelector("summary");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const touch = matchMedia("(pointer: coarse)");
-const previewDepth = new URLSearchParams(location.search).has("depth-preview") &&
-  matchMedia("(min-width: 900px) and (pointer: fine)").matches;
 const resuming = document.documentElement.hasAttribute("data-arcade-resume");
 const room = { left: .08, right: .92, back: .35, front: .88 };
 let position = { x: .50, y: .54 };
@@ -518,15 +516,6 @@ enter.addEventListener("click",() => {
     cabinet.toggleAttribute("data-arriving",replay);
     renderAim();
     simulation.start();
-    if (previewDepth) {
-      import("./depth-preview.js").then(({mountDepthPreview}) => {
-        if (simulation) mountDepthPreview(cabinet,prizes,simulation,depths => {
-          if (cycle || !simulation?.setPrizeDepths(depths)) return false;
-          renderAim();
-          return true;
-        });
-      }).catch(() => {});
-    }
     if (!replay) restoreAim();
   }
   cabinet.inert = false;
@@ -540,7 +529,7 @@ if (motion.matches) {
   ready();
 } else {
   loadTimeout = setTimeout(() => ready(),20000);
-  import("./cabinet-3d.mjs?v=depth-preview").then(({createCabinet}) => createCabinet(chamber, prizes, {
+  import("./cabinet-3d.mjs?v=sharp-prizes").then(({createCabinet}) => createCabinet(chamber, prizes, {
     replay:!resuming,
     lost() {
       preparedScene = undefined;

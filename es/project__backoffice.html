@@ -24,8 +24,8 @@ Estructura general:
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.min.css">
     <link rel='stylesheet' href='../css/main.css'>
     <script src="../js/main.js" defer></script>
-    <link rel="stylesheet" href="../css/arcade-case.css?v=case-header">
-    <script src="../js/arcade-case.js?v=es" defer></script>
+    <link rel="stylesheet" href="../css/arcade-case.css?v=evidence">
+    <script src="../js/arcade-case.js?v=evidence" defer></script>
 
     <!-- Favicons -->
     <link rel="icon" href="../media/favicon.svg" type="image/svg+xml">
@@ -105,7 +105,9 @@ Estructura general:
                 </div>
             </div>
 
-             <!-- Imagen hero -->
+             <p class="case-role">Rediseñé los controles y los avisos de una terminal de pago para el personal de estaciones de servicio.</p>
+
+            <!-- Imagen hero -->
             <figure class="cs-hero__cover">
                 <picture>
                     <source srcset="../media/backoffice__banner.webp" type="image/webp">
@@ -286,36 +288,56 @@ Estructura general:
 
                 <article class="cs-decision">
                     <div class="cs-decision__number">A</div>
-                    <h3 class="cs-decision__title">Usabilidad en una pantalla pequeña</h3>
-                    <p class="cs-decision__body">Rediseñé las áreas táctiles, el espaciado y los campos para facilitar el uso de una terminal pequeña en condiciones exigentes.</p>
+                    <h3 class="cs-decision__title">Encontrar una operación</h3>
+                    <p class="cs-decision__body">La pantalla anterior mostraba los accesos en una sola cuadrícula. En el rediseño agrupé las operaciones por tarea, con apartados para ventas e inventario y un buscador para encontrar una función concreta.</p>
                     <figure class="cs-decision__image">
-                        <picture>
-                            <source srcset="../media/backoffice__02.webp" type="image/webp">
-                            <img src="../media/backoffice__02.webp" type="image/webp" alt="Pantallas de Backoffice antes y después del rediseño" width="800" height="500" loading="lazy">
-                        </picture>
+                        <div class="case-comparison">
+                          <div class="case-comparison__item">
+                            <span>Antes</span>
+                            <picture style="--ratio:451/657;--scale:319.29%;--offset-x:-43.02%;--offset-y:-16.89%">
+                              <img src="../media/backoffice__04.webp" alt="Operaciones en una sola cuadrícula de accesos" loading="lazy">
+                            </picture>
+                          </div>
+                          <div class="case-comparison__item">
+                            <span>Rediseño</span>
+                            <picture style="--ratio:502/731;--scale:286.85%;--offset-x:-149.80%;--offset-y:-14.36%">
+                              <img src="../media/backoffice__04.webp" alt="Operaciones con buscador y categorías de ventas e inventario" loading="lazy">
+                            </picture>
+                          </div>
+                        </div>
                     </figure>
                 </article>
 
                 <article class="cs-decision">
                     <div class="cs-decision__number">B</div>
-                    <h3 class="cs-decision__title">Claridad visual y respuesta del sistema</h3>
-                    <p class="cs-decision__body">Rediseñé los estados visuales y los cuadros de diálogo para explicar si una acción se completó o si hubo un error.</p>
+                    <h3 class="cs-decision__title">Ingresar el monto de la venta</h3>
+                    <p class="cs-decision__body">Di al monto su propia pantalla, con importes predefinidos, un teclado numérico y un botón para continuar. El importe queda visible mientras el operario lo introduce.</p>
                     <figure class="cs-decision__image">
-                        <picture>
-                            <source srcset="../media/backoffice__03.webp" type="image/webp">
-                            <img src="../media/backoffice__03.jpg" alt="Cuadros de diálogo de Backoffice antes y después del rediseño" width="800" height="500" loading="lazy">
-                        </picture>
+                        <div class="case-comparison">
+                          <div class="case-comparison__item">
+                            <span>Monto y accesos</span>
+                            <picture style="--ratio:287/217;--scale:540.07%;--offset-x:-165.51%;--offset-y:-313.36%">
+                              <img src="../media/backoffice__02.webp" alt="Monto de la venta e importes predefinidos" loading="lazy">
+                            </picture>
+                          </div>
+                          <div class="case-comparison__item">
+                            <span>Teclado y continuar</span>
+                            <picture style="--ratio:287/222;--scale:540.07%;--offset-x:-165.51%;--offset-y:-404.95%">
+                              <img src="../media/backoffice__02.webp" alt="Teclado numérico y botón para continuar" loading="lazy">
+                            </picture>
+                          </div>
+                        </div>
                     </figure>
                 </article>
 
                 <article class="cs-decision">
                     <div class="cs-decision__number">C</div>
-                    <h3 class="cs-decision__title">Estructura y navegación</h3>
-                    <p class="cs-decision__body">Agrupé y prioricé las operaciones para que el personal pudiera revisar y encontrar sus tareas con más facilidad.</p>
+                    <h3 class="cs-decision__title">Un lenguaje visual para los avisos</h3>
+                    <p class="cs-decision__body">Diseñé variantes para advertencia, error, información y éxito. La biblioteca usa texto de ejemplo para mostrar cómo el icono y el color distinguen cada estado.</p>
                     <figure class="cs-decision__image">
                         <picture>
-                            <source srcset="../media/backoffice__04.webp" type="image/webp">
-                            <img src="../media/backoffice__04.jpg" alt="Sección de operaciones de Backoffice antes y después del rediseño" width="800" height="500" loading="lazy">
+                            <source srcset="../media/backoffice__03.webp" type="image/webp">
+                            <img src="../media/backoffice__03.jpg" alt="Cuadros de diálogo de Backoffice antes y después del rediseño" width="800" height="500" loading="lazy">
                         </picture>
                     </figure>
                 </article>
