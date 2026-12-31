@@ -13,3 +13,5 @@ A project cover grows from the lifted prize before navigation. Browsers with cro
 The CSS fallback keeps the same navigation for devices without WebGL. Reduced-motion visitors use this fallback and go directly to the selected prize. The font licences are in media/fonts. E-Cargo, Uninorte and Gotham Club use marks supplied by Jaime. Three.js and Cannon-es are bundled locally with their MIT licences.
 
 The site review used [Unslop by Damir Sokolovsky](https://github.com/heydamir/unslop) and [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill). The prize bed is matte and the resin prizes carry the colour and detail. The Work menu provides direct access to the three case studies. Case introductions identify the audience, the task and Jaime's contribution. Results describe the design changes and distinguish team feedback or user testing from measured outcomes.
+
+English pages live at the site root and Spanish pages under `es/`. Both languages use the same images, styles, and arcade code. Keep the paired HTML pages in sync when changing case copy. The language switch opens the equivalent page and preserves its current query and section anchor.

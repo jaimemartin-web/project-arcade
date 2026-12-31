@@ -13,6 +13,11 @@
   <link rel="stylesheet" href="css/arcade.css?v=work-3">
   <script>
     const arcadeRoot = document.documentElement;
+    try {
+      if (arcadeRoot.lang === "en" && localStorage.getItem("project-arcade:language") === "es") {
+        location.replace("es/index.html"+location.search+location.hash);
+      }
+    } catch {}
     arcadeRoot.classList.add("has-entry");
     let arcadeVisited = false;
     try { arcadeVisited = sessionStorage.getItem("project-arcade:entered") === "yes"; } catch {}
@@ -22,13 +27,15 @@
       arcadeRoot.setAttribute("data-arcade-resume","");
     }
   </script>
-  <script src="js/arcade.js?v=work-3" defer onerror="document.documentElement.classList.remove('has-entry')"></script>
+  <script src="js/arcade.js?v=es" defer onerror="document.documentElement.classList.remove('has-entry')"></script>
+  <link rel="stylesheet" href="css/language.css?v=es">
+  <script src="js/language.js?v=es" defer></script>
 </head>
 <body>
   <a href="#machine" class="skip">Skip to the machine</a>
   <main>
     <section class="entry" aria-labelledby="entry-title">
-      <div class="entry-content">
+      <div class="entry-content" data-language-switch>
         <p>Jaime Martin</p>
         <h2 id="entry-title">Explore my UX/UI work</h2>
         <p class="entry-instructions">Pick up a prize to open a project.</p>
@@ -41,7 +48,7 @@
       <header class="topbar">
         <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">JM</span>Jaime Martin</a>
         <h1 id="arcade-title">Project Arcade</h1>
-        <nav aria-label="Main navigation">
+        <nav class="primary-navigation" aria-label="Main navigation" data-language-switch>
           <details class="work-menu">
             <summary>Work</summary>
             <ul aria-label="Case studies">

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#191424">
+  <meta name="description" content="Portfolio de Jaime Martin, diseñador UX/UI con experiencia en frontend. Abre proyectos desde la máquina de garra.">
+  <meta property="og:title" content="Project Arcade — Jaime Martin">
+  <meta property="og:description" content="Portfolio de Jaime Martin, diseñador UX/UI con experiencia en frontend. Abre proyectos desde la máquina de garra.">
+  <meta property="og:url" content="https://jaimemartin-web.github.io/project-arcade/es/">
+  <title>Project Arcade · Jaime Martin</title>
+  <link href="../media/favicon.svg" rel="icon" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/arcade.css?v=work-3">
+  <script>
+    const arcadeRoot = document.documentElement;
+    try {
+      if (arcadeRoot.lang === "en" && localStorage.getItem("project-arcade:language") === "es") {
+        location.replace("es/index.html"+location.search+location.hash);
+      }
+    } catch {}
+    arcadeRoot.classList.add("has-entry");
+    let arcadeVisited = false;
+    try { arcadeVisited = sessionStorage.getItem("project-arcade:entered") === "yes"; } catch {}
+    if (arcadeVisited || history.state?.arcadeEntered ||
+        performance.getEntriesByType("navigation")[0]?.type === "back_forward" ||
+        new URLSearchParams(location.search).has("aim") || location.hash === "#machine") {
+      arcadeRoot.setAttribute("data-arcade-resume","");
+    }
+  </script>
+  <script src="../js/arcade.js?v=es" defer onerror="document.documentElement.classList.remove('has-entry')"></script>
+  <link rel="stylesheet" href="../css/language.css?v=es">
+  <script src="../js/language.js?v=es" defer></script>
+</head>
+<body>
+  <a href="#machine" class="skip">Saltar a la máquina</a>
+  <main>
+    <section class="entry" aria-labelledby="entry-title">
+      <div class="entry-content" data-language-switch>
+        <p>Jaime Martin</p>
+        <h2 id="entry-title">Explora mi trabajo de UX/UI</h2>
+        <p class="entry-instructions">Agarra un premio para abrir un proyecto.</p>
+        <button class="entry-button" type="button" disabled>Entrar al arcade <span aria-hidden="true">↘</span></button>
+        <p class="entry-status" role="status">Preparando la máquina…</p>
+      </div>
+      <p class="entry-resume" role="status">Volviendo al arcade…</p>
+    </section>
+    <section class="cabinet" id="machine" aria-labelledby="arcade-title">
+      <header class="topbar">
+        <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">JM</span>Jaime Martin</a>
+        <h1 id="arcade-title">Project Arcade</h1>
+        <nav class="primary-navigation" aria-label="Navegación principal" data-language-switch>
+          <details class="work-menu">
+            <summary>Proyectos</summary>
+            <ul aria-label="Casos de estudio">
+              <li><a href="project__e-cargo.html">E-Cargo</a></li>
+              <li><a href="project__backoffice.html">Backoffice 4.0</a></li>
+              <li><a href="project__uninorte-pages.html">Programas Uninorte</a></li>
+            </ul>
+          </details>
+          <a href="about.html">Sobre mí</a>
+          <a href="#contact" class="contact-shortcut">Contacto</a>
+        </nav>
+      </header>
+      <div class="chamber" aria-describedby="aim-instructions">
+          <div class="scenery" aria-hidden="true">
+            <div class="back-grid"></div>
+          </div>
+          <div class="aim-marker" aria-hidden="true"></div>
+          <div class="claw" aria-hidden="true">
+            <div class="wire"><div class="gripper"><div class="motor"></div><div class="jaw left"></div><div class="jaw right"></div><div class="jaw rear"></div></div></div>
+          </div>
+          <div class="ball-bed" aria-hidden="true"></div>
+          <div class="prizes">
+            <a class="prize cargo" id="cargo" href="project__e-cargo.html" data-title="E-Cargo" data-cover="../media/e-cargo__banner.webp" aria-label="Abrir el caso de E-Cargo">
+              <span class="cube">
+                <span class="cube-front"><img class="cube-logo" src="../media/e-cargo-mark.svg" width="393" height="82" alt="E-Cargo"></span>
+              </span>
+            </a>
+            <a class="prize backoffice" id="backoffice" href="project__backoffice.html" data-title="Backoffice 4.0" data-cover="../media/backoffice__banner.webp" aria-label="Abrir el caso de Backoffice 4.0">
+              <span class="cube">
+                <span class="cube-front"><strong>Backoffice 4.0</strong></span>
+              </span>
+            </a>
+            <a class="prize uninorte" id="uninorte" href="project__uninorte-pages.html" data-title="Programas Uninorte" data-cover="../media/uninorte__banner.webp" aria-label="Abrir el caso de Programas Uninorte">
+              <span class="cube">
+                <span class="cube-front"><img class="cube-logo cube-symbol" src="../media/uninorte-mark-white.png" width="214" height="235" alt="Universidad del Norte"><strong>Programas Uninorte</strong></span>
+              </span>
+            </a>
+            <a class="prize gotham" id="gotham-prize" href="#gotham" data-title="Gotham Club" aria-label="Abrir la vista previa de Gotham Club">
+              <span class="cube">
+                <span class="cube-front"><img class="cube-logo" src="../media/gotham-club-mark.png" width="452" height="67" alt="Gotham Club"></span>
+              </span>
+            </a>
+            <a class="prize profile" id="profile" href="about.html" data-title="Sobre mí" aria-label="Abrir Sobre mí">
+              <span class="cube">
+                <span class="cube-front"><strong>Sobre mí</strong></span>
+              </span>
+            </a>
+            <a class="prize volleyball" id="volleyball-prize" href="#volleyball" data-title="Voleibol" aria-label="Agarrar el balón de voleibol">
+              <span class="cube" aria-hidden="true"><span class="cube-front volleyball-face"></span></span>
+            </a>
+          </div>
+          <div class="foreground-balls" aria-hidden="true"></div>
+          <div class="glass" aria-hidden="true"></div>
+        </div>
+        <div class="arcade-readout" hidden>
+          <div class="readout"><small id="aim-instructions">Mueve la garra y pulsa Espacio para agarrar</small><strong>Busca un premio</strong></div>
+        </div>
+        <p class="sr-only" role="status" id="machine-status"></p>
+    </section>
+    <div class="case-handoff" aria-hidden="true" hidden>
+      <div class="handoff-content">
+        <div class="handoff-cover"></div>
+        <p class="handoff-title"></p>
+      </div>
+    </div>
+    <dialog class="profile-dialog contact-dialog" id="contact" aria-labelledby="contact-title">
+      <div class="profile-content">
+        <a class="profile-close" href="#machine" autofocus>Cerrar <span aria-hidden="true">×</span></a>
+        <h2 id="contact-title">Hablemos</h2>
+        <div class="contact-links">
+          <a href="mailto:eljaimemm@gmail.com">Correo ↗</a>
+          <a href="https://www.linkedin.com/in/jmartinmunoz/">LinkedIn ↗</a>
+          <a href="https://github.com/jaimemartin-web">GitHub ↗</a>
+        </div>
+      </div>
+    </dialog>
+    <dialog class="profile-dialog contact-dialog" id="gotham" aria-labelledby="gotham-title">
+      <div class="profile-content">
+        <a class="profile-close" href="#machine" autofocus>Volver a la máquina <span aria-hidden="true">×</span></a>
+        <h2 id="gotham-title">Gotham Club</h2>
+        <p>Caso de estudio en preparación.</p>
+      </div>
+    </dialog>
+    <dialog class="profile-dialog contact-dialog" id="volleyball" aria-labelledby="volleyball-title">
+      <div class="profile-content">
+        <a class="profile-close" href="#machine" autofocus>Volver a la máquina <span aria-hidden="true">×</span></a>
+        <h2 id="volleyball-title">Un dato sobre mí</h2>
+        <p>Me encanta jugar voleibol.</p>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>

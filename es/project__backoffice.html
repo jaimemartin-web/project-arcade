@@ -1,0 +1,402 @@
+<!--
+Descripcion: Este archivo contiene el codigo html del proyecto Backoffice 4.0
+Estructura general:
+-Header
+-Hero
+-Context
+-Problem
+-Process
+-Design Decisions
+-Results
+-Reflection
+-Navigation between projects
+-Footer
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset='utf-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1'>
+    <title>Backoffice 4.0</title>
+
+    <!-- Links y JS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.min.css">
+    <link rel='stylesheet' href='../css/main.css'>
+    <script src="../js/main.js" defer></script>
+    <link rel="stylesheet" href="../css/arcade-case.css?v=work">
+    <script src="../js/arcade-case.js?v=es" defer></script>
+
+    <!-- Favicons -->
+    <link rel="icon" href="../media/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../media/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="../media/favicon.png">
+
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="Backoffice 4.0 — UX/UI Redesign for Real-World Use | Jaime Martin" />
+    <meta name="description" content="Caso de estudio de Backoffice 4.0. Rediseño de una aplicación de ventas y pagos para terminales portátiles." />
+    <meta name="author" content="Jaime Martin" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jaimemartin-web.github.io/project-arcade/es/project__backoffice.html" />
+    <meta property="og:title" content="Backoffice 4.0 — UX/UI Redesign for Real-World Use | Jaime Martin" />
+    <meta property="og:description" content="Caso de estudio de Backoffice 4.0. Rediseño de una aplicación de ventas y pagos para terminales portátiles." />
+    <meta property="og:image" content="https://jaimemartin-web.github.io/project-arcade/media/og__backoffice.jpg" />
+
+    <!-- X (Twitter) -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://jaimemartin-web.github.io/project-arcade/es/project__backoffice.html" />
+    <meta property="twitter:title" content="Backoffice 4.0 — UX/UI Redesign for Real-World Use | Jaime Martin" />
+    <meta property="twitter:description" content="Caso de estudio de Backoffice 4.0. Rediseño de una aplicación de ventas y pagos para terminales portátiles." />
+    <meta property="twitter:image" content="https://jaimemartin-web.github.io/project-arcade/media/og__backoffice.jpg" />
+
+  <link rel="stylesheet" href="../css/language.css?v=es">
+  <script src="../js/language.js?v=es" defer></script>
+</head>
+<body class="case-study-page" data-record="backoffice">
+
+    <!-- ======================================================= -->
+    <!-- HEADER                                                  -->
+    <!-- ======================================================= -->
+    <header class="header header--scrolled" id="cs-header">
+        <div class="header__brand">
+            <a href="index.html?aim=backoffice#machine" title="Volver al arcade" class="cs-back">
+                <i class="ri-arrow-left-line"></i>
+                <span>Volver al arcade</span>
+            </a>
+        </div>
+        <div class="header__content" data-language-switch>
+            <a class="cs-header__label" href="#" title="Ir al comienzo">Backoffice 4.0</a>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- ======================================================= -->
+        <!-- HERO                                                    -->
+        <!-- ======================================================= -->
+        <section class="cs-hero" id="intro" tabindex="-1">
+
+            <!-- Categorias -->
+            <div class="cs-hero__meta">
+                <div class="cs-hero__tags">
+                    <span class="cs-tag">Adaptación a dispositivos</span>
+                    <span class="cs-tag">Terminales de pago</span>
+                    <span class="cs-tag">Rediseño UX/UI</span>
+                </div>
+            </div>
+
+            <!-- Título principal -->
+            <h1 class="cs-hero__title">
+                <span class="cs-hero__title-line cs-hero__title-line--1">Backoffice 4.0</span>
+                <span class="cs-hero__title-line cs-hero__title-line--2">Cobrar en una pantalla pequeña, a pleno sol</span>
+            </h1>
+
+            <!-- Rol + año -->
+            <div class="cs-hero__info">
+                <div class="cs-hero__info-item">
+                    <span class="cs-hero__info-label">Rol</span>
+                    <span class="cs-hero__info-value">Diseñador UX/UI</span>
+                </div>
+                <div class="cs-hero__info-item">
+                    <span class="cs-hero__info-label">Año</span>
+                    <span class="cs-hero__info-value">2024</span>
+                </div>
+                <div class="cs-hero__info-item">
+                    <span class="cs-hero__info-label">Empresa</span>
+                    <span class="cs-hero__info-value">Consware</span>
+                </div>
+            </div>
+
+             <!-- Imagen hero -->
+            <figure class="cs-hero__cover">
+                <picture>
+                    <source srcset="../media/backoffice__banner.webp" type="image/webp">
+                    <img
+                        src="../media/backoffice__banner.jpg"
+                        alt="Terminal de pago de Backoffice 4.0 junto a las pantallas de la aplicación"
+
+                        loading="eager"
+                    >
+                </picture>
+            </figure>
+
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- CONTEXTO                                                -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-context" id="context" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Contexto</span>
+                    <span class="cs-section__number">01</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">Cómo se usa Backoffice 4.0 en una estación de servicio</h2>
+                    <p class="cs-lead">El personal de estaciones de servicio en Colombia usa Backoffice 4.0 para gestionar ventas, pagos y operaciones diarias en terminales portátiles.</p>
+                    <p>Rediseñé la interfaz para las condiciones de trabajo del personal: pantallas pequeñas, equipos antiguos, sol directo y poco tiempo entre transacciones.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- Problem                                                 -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-problem" id="problem" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Problema</span>
+                    <span class="cs-section__number">02</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">Controles pequeños y estados de pago poco claros</h2>
+                    <p class="cs-lead">Los controles eran difíciles de tocar con precisión. El contraste dificultaba la lectura al aire libre y la falta de confirmaciones dejaba dudas sobre si una acción se había completado.</p>
+
+                    <!-- Cita de usuario -->
+                    <blockquote class="cs-quote">
+                        <p>«No estoy acostumbrado a la tecnología nueva, así que necesito algo sencillo y fácil de usar».</p>
+                        <cite>— Empleado de una estación de servicio</cite>
+                    </blockquote>
+
+                    <!-- Puntos de dolor -->
+                    <div class="cs-pain-points">
+                        <div class="cs-pain-point">
+                            <span class="cs-pain-point__icon"><i class="ri-fingerprint-line"></i></span>
+                            <h3>Áreas táctiles pequeñas</h3>
+                            <p>Los botones y campos eran demasiado pequeños para usarlos con comodidad y precisión en la terminal.</p>
+                        </div>
+                        <div class="cs-pain-point">
+                            <span class="cs-pain-point__icon"><i class="ri-sun-line"></i></span>
+                            <h3>Baja visibilidad</h3>
+                            <p>El contraste era insuficiente bajo la luz directa del sol.</p>
+                        </div>
+                        <div class="cs-pain-point">
+                            <span class="cs-pain-point__icon"><i class="ri-error-warning-line"></i></span>
+                            <h3>Respuestas poco claras</h3>
+                            <p>Los estados del sistema dificultaban saber si una acción se había completado o si había fallado.</p>
+                        </div>
+                        <div class="cs-pain-point">
+                            <span class="cs-pain-point__icon"><i class="ri-menu-line"></i></span>
+                            <h3>Navegación desorganizada</h3>
+                            <p>Las tareas y operaciones estaban dispersas, lo que hacía más difícil encontrarlas.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Imagen ancho completo -->
+        <figure class="cs-full-image">
+            <picture>
+                <source srcset="../media/backoffice__01.webp" type="image/webp">
+                <img
+                    src="../media/backoffice__01.jpg"
+                    alt="Pantallas de Backoffice antes del rediseño"
+                    width="1600"
+                    height="900"
+                    loading="lazy"
+                >
+            </picture>
+            <figcaption>Pantallas antes del rediseño</figcaption>
+        </figure>
+
+        <!-- ======================================================= -->
+        <!-- Process                                                 -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-process" id="process" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Proceso</span>
+                    <span class="cs-section__number">03</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">Diseñar controles para una terminal de pago</h2>
+
+
+                    <!-- Timeline -->
+                    <ol class="cs-timeline">
+                        <li class="cs-timeline__item">
+                            <div class="cs-timeline__marker"></div>
+                            <div class="cs-timeline__body">
+                                <h3>Identificar problemas durante el uso</h3>
+                                <p>Revisé cómo se usaba el producto en las condiciones reales de trabajo e identifiqué problemas de interacción, visibilidad y respuesta del sistema.</p>
+                            </div>
+                        </li>
+                        <li class="cs-timeline__item">
+                            <div class="cs-timeline__marker"></div>
+                            <div class="cs-timeline__body">
+                                <h3>Entender las limitaciones</h3>
+                                <p>El producto funcionaba en datáfonos de bajo rendimiento, con pantallas pequeñas y usuarios con distintos niveles de familiaridad digital.</p>
+                            </div>
+                        </li>
+                        <li class="cs-timeline__item">
+                            <div class="cs-timeline__marker"></div>
+                            <div class="cs-timeline__body">
+                                <h3>Rehacer el sistema de diseño</h3>
+                                <p>Redefiní campos, botones, navegación y estructuras de pantalla para crear una base de componentes reutilizables.</p>
+                            </div>
+                        </li>
+                        <li class="cs-timeline__item">
+                            <div class="cs-timeline__marker"></div>
+                            <div class="cs-timeline__body">
+                                <h3>Definir prioridades de usabilidad</h3>
+                                <p>Priorizamos simplificar las interacciones, mejorar la visibilidad y reducir el esfuerzo para completar cada tarea.</p>
+                            </div>
+                        </li>
+                        <li class="cs-timeline__item">
+                            <div class="cs-timeline__marker"></div>
+                            <div class="cs-timeline__body">
+                                <h3>Iterar las soluciones</h3>
+                                <p>Ajusté los componentes y las pantallas en sucesivas iteraciones, teniendo en cuenta las condiciones de uso.</p>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+
+            </div>
+        </section>
+
+
+
+        <!-- ======================================================= -->
+        <!-- Design decisions                                        -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-decisions" id="decisions" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Decisiones de diseño</span>
+                    <span class="cs-section__number">04</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">Controles más grandes y estados de pago claros</h2>
+                </div>
+
+            </div>
+
+           <!-- Grid decisions -->
+            <div class="cs-decisions-grid">
+
+                <article class="cs-decision">
+                    <div class="cs-decision__number">A</div>
+                    <h3 class="cs-decision__title">Usabilidad en una pantalla pequeña</h3>
+                    <p class="cs-decision__body">Rediseñé las áreas táctiles, el espaciado y los campos para facilitar el uso de una terminal pequeña en condiciones exigentes.</p>
+                    <figure class="cs-decision__image">
+                        <picture>
+                            <source srcset="../media/backoffice__02.webp" type="image/webp">
+                            <img src="../media/backoffice__02.webp" type="image/webp" alt="Pantallas de Backoffice antes y después del rediseño" width="800" height="500" loading="lazy">
+                        </picture>
+                    </figure>
+                </article>
+
+                <article class="cs-decision">
+                    <div class="cs-decision__number">B</div>
+                    <h3 class="cs-decision__title">Claridad visual y respuesta del sistema</h3>
+                    <p class="cs-decision__body">Rediseñé los estados visuales y los cuadros de diálogo para explicar si una acción se completó o si hubo un error.</p>
+                    <figure class="cs-decision__image">
+                        <picture>
+                            <source srcset="../media/backoffice__03.webp" type="image/webp">
+                            <img src="../media/backoffice__03.jpg" alt="Cuadros de diálogo de Backoffice antes y después del rediseño" width="800" height="500" loading="lazy">
+                        </picture>
+                    </figure>
+                </article>
+
+                <article class="cs-decision">
+                    <div class="cs-decision__number">C</div>
+                    <h3 class="cs-decision__title">Estructura y navegación</h3>
+                    <p class="cs-decision__body">Agrupé y prioricé las operaciones para que el personal pudiera revisar y encontrar sus tareas con más facilidad.</p>
+                    <figure class="cs-decision__image">
+                        <picture>
+                            <source srcset="../media/backoffice__04.webp" type="image/webp">
+                            <img src="../media/backoffice__04.jpg" alt="Sección de operaciones de Backoffice antes y después del rediseño" width="800" height="500" loading="lazy">
+                        </picture>
+                    </figure>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- Results                                                 -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-results" id="results" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Resultados</span>
+                    <span class="cs-section__number">05</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">Qué cambió en la terminal</h2>
+                    <p>El rediseño abordó los problemas de uso con áreas táctiles más grandes, mayor contraste y estados de transacción explícitos. La galería de decisiones muestra esos cambios en la interfaz.</p>
+
+                    <ul class="case-outcomes">
+                        <li>Botones y campos más grandes para la pantalla táctil.</li>
+                        <li>Estados de confirmación y error que explican qué pasó tras una acción.</li>
+                        <li>Operaciones diarias agrupadas por tarea.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+        <!-- ======================================================= -->
+        <!-- Reflection                                              -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-reflection" id="reflection" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Reflexión</span>
+                    <span class="cs-section__number">06</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">Probaría una transacción completa al aire libre</h2>
+                    <p>Probaría la siguiente versión en las mismas terminales y a pleno sol, desde ingresar una venta hasta confirmar el pago o recuperarse de un error.</p>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- ======================================================= -->
+        <!-- Navigation between projects                             -->
+        <!-- ======================================================= -->
+        <nav class="cs-nav" aria-label="Más proyectos">
+            <a href="project__e-cargo.html" title="Ir al proyecto anterior" class="cs-nav__prev">
+                <span class="cs-nav__direction"><i class="ri-arrow-left-line"></i>Anterior</span>
+                <span class="cs-nav__project-name">E-Cargo</span>
+            </a>
+            <a href="project__uninorte-pages.html" title="Ir al proyecto siguiente" class="cs-nav__next">
+                <span class="cs-nav__direction">Siguiente <i class="ri-arrow-right-line"></i></span>
+                <span class="cs-nav__project-name">Programas Uninorte</span>
+            </a>
+        </nav>
+
+    </main>
+
+    <!-- ======================================================= -->
+    <!-- Footer                                                  -->
+    <!-- ======================================================= -->
+    <footer class="footer">
+        <p>&copy; <span id="year"></span> Jaime Martin. Todos los derechos reservados.</p>
+    </footer>
+
+</body>
+</html>

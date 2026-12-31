@@ -1,4 +1,6 @@
 const cabinet = document.querySelector(".cabinet");
+const spanish = document.documentElement.lang === "es";
+const text = (en,es) => spanish ? es : en;
 const chamber = cabinet.querySelector(".chamber");
 const wire = cabinet.querySelector(".wire");
 const gripper = cabinet.querySelector(".gripper");
@@ -73,10 +75,12 @@ function renderAim(announce = false, clawDrag) {
       cabinet.style.removeProperty("--drag-wire");
     }
   }
-  const aimedTitle = target ? (clawDrag ? "Release to grab " : "")+target.dataset.title : "Find a prize";
-  readout.textContent = arriving ? "Prizes incoming…" : aimedTitle;
+  const aimedTitle = target ? (clawDrag ? text("Release to grab ","Suelta para agarrar: ") : "")+target.dataset.title
+    : text("Find a prize","Busca un premio");
+  readout.textContent = arriving ? text("Prizes incoming…","Cayendo los premios…") : aimedTitle;
   if (announce && previous !== target) {
-    status.textContent = target ? "Aiming at " + target.dataset.title : "No prize in reach";
+    status.textContent = target ? text("Aiming at ","Apuntando a ")+target.dataset.title
+      : text("No prize in reach","No hay un premio al alcance");
   }
 }
 
@@ -229,7 +233,7 @@ function wait(milliseconds, token) {
 async function grab(prize = target) {
   if (cycle) return;
   if (arriving) {
-    status.textContent = "Wait for the prizes to land.";
+    status.textContent = text("Wait for the prizes to land.","Espera a que caigan los premios.");
     return;
   }
   if (motion.matches && prize) {
@@ -241,7 +245,8 @@ async function grab(prize = target) {
   if (simulation && !motion.matches) {
     const token = Symbol();
     cycle = token;
-    readout.textContent = prize ? "Grabbing " + prize.dataset.title : "Claw descending";
+    readout.textContent = prize ? text("Grabbing ","Agarrando: ")+prize.dataset.title
+      : text("Claw descending","Bajando la garra");
     const caught = await simulation.pick(prize?.id, phase => { cabinet.dataset.phase = phase; });
     if (cycle !== token) return;
     if (caught && prize) {
@@ -249,8 +254,8 @@ async function grab(prize = target) {
       return;
     }
     reset();
-    readout.textContent = "Missed! Try again";
-    status.textContent = "The claw came back empty. Aim at a prize and try again.";
+    readout.textContent = text("Missed! Try again","Inténtalo otra vez");
+    status.textContent = text("The claw came back empty. Aim at a prize and try again.","La garra volvió vacía. Apunta a un premio y vuelve a intentarlo.");
     return;
   }
 
@@ -266,7 +271,8 @@ async function grab(prize = target) {
     const drop = Math.max(8, grip - jaw.getBoundingClientRect().bottom);
     cabinet.dataset.phase = "lower";
     cabinet.style.setProperty("--wire-length", baseLength + drop + "px");
-    readout.textContent = prize ? "Grabbing " + prize.dataset.title : "Claw descending";
+    readout.textContent = prize ? text("Grabbing ","Agarrando: ")+prize.dataset.title
+      : text("Claw descending","Bajando la garra");
 
     if (!(await wait(350, token))) return;
     cabinet.dataset.phase = "closed";
@@ -286,8 +292,8 @@ async function grab(prize = target) {
     return;
   }
   reset();
-  readout.textContent = "Missed! Try again";
-  status.textContent = "The claw came back empty. Aim at a prize and try again.";
+  readout.textContent = text("Missed! Try again","Inténtalo otra vez");
+  status.textContent = text("The claw came back empty. Aim at a prize and try again.","La garra volvió vacía. Apunta a un premio y vuelve a intentarlo.");
 }
 
 chamber.addEventListener("pointermove", event => {
@@ -384,13 +390,13 @@ document.addEventListener("keydown", event => {
   if (event.key !== "Escape" || !cycle) return;
   reset();
   renderAim();
-  status.textContent = "Grab cancelled";
+  status.textContent = text("Grab cancelled","Agarre cancelado");
   chamber.focus({preventScroll:true});
 });
 
 function setHint() {
-  hint.textContent = touch.matches ? "Drag the claw · Release over a prize"
-    : "Click a prize to open its project · Space to grab";
+  hint.textContent = touch.matches ? text("Drag the claw · Release over a prize","Arrastra la garra y suéltala sobre un premio")
+    : text("Click a prize to open its project · Space to grab","Haz clic en un premio o pulsa Espacio para agarrarlo");
 }
 touch.addEventListener("change", setHint);
 setHint();
@@ -473,7 +479,7 @@ instructions.hidden = false;
 cabinet.setAttribute("data-ready", "");
 chamber.tabIndex = 0;
 chamber.setAttribute("role", "group");
-chamber.setAttribute("aria-label", "Claw aiming area");
+chamber.setAttribute("aria-label",text("Claw aiming area","Área de control de la garra"));
 renderAim();
 workMenu.addEventListener("keydown",event=>{
   if (event.key!=="Escape" || !workMenu.open) return;
@@ -523,7 +529,7 @@ if (motion.matches) {
   ready();
 } else {
   loadTimeout = setTimeout(() => ready(),20000);
-  import("./cabinet-3d.mjs?v=work-3").then(({createCabinet}) => createCabinet(chamber, prizes, {
+  import("./cabinet-3d.mjs?v=es").then(({createCabinet}) => createCabinet(chamber, prizes, {
     replay:!resuming,
     lost() {
       preparedScene = undefined;

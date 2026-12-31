@@ -1,0 +1,392 @@
+<!--
+Descripcion: Este archivo contiene el codigo html del proyecto E-cargo
+Estructura general:
+-Header
+-Hero
+-Context
+-Problem
+-Process
+-Design Decisions
+-Results
+-Reflection
+-Navigation between projects
+-Footer
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset='utf-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1'>
+    <title>E-Cargo Logística</title>
+
+    <!-- Links y JS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.min.css">
+    <link rel='stylesheet' href='../css/main.css'>
+    <script src="../js/main.js" defer></script>
+    <link rel="stylesheet" href="../css/arcade-case.css?v=work">
+    <script src="../js/arcade-case.js?v=es" defer></script>
+
+    <!-- Favicons -->
+    <link rel="icon" href="../media/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../media/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="../media/favicon.png">
+
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="E-Cargo — Complex Logistics UX/UI Case Study | Jaime Martin" />
+    <meta name="description" content="Caso de estudio de E-Cargo. Diseño de una plataforma logística para crear solicitudes de carga y consultar el estado de los envíos." />
+    <meta name="author" content="Jaime Martin" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jaimemartin-web.github.io/project-arcade/es/project__e-cargo.html" />
+    <meta property="og:title" content="E-Cargo — Complex Logistics UX/UI Case Study | Jaime Martin" />
+    <meta property="og:description" content="Caso de estudio de E-Cargo. Diseño de una plataforma logística para crear solicitudes de carga y consultar el estado de los envíos." />
+    <meta property="og:image" content="https://jaimemartin-web.github.io/project-arcade/media/og__e-cargo.jpg" />
+
+    <!-- X (Twitter) -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://jaimemartin-web.github.io/project-arcade/es/project__e-cargo.html" />
+    <meta property="twitter:title" content="E-Cargo — Complex Logistics UX/UI Case Study | Jaime Martin" />
+    <meta property="twitter:description" content="Caso de estudio de E-Cargo. Diseño de una plataforma logística para crear solicitudes de carga y consultar el estado de los envíos." />
+    <meta property="twitter:image" content="https://jaimemartin-web.github.io/project-arcade/media/og__e-cargo.jpg" />
+
+  <link rel="stylesheet" href="../css/language.css?v=es">
+  <script src="../js/language.js?v=es" defer></script>
+</head>
+<body class="case-study-page" data-record="cargo">
+
+    <!-- ======================================================= -->
+    <!-- HEADER                                                  -->
+    <!-- ======================================================= -->
+    <header class="header header--scrolled" id="cs-header">
+        <div class="header__brand">
+            <a href="index.html?aim=cargo#machine" title="Volver al arcade" class="cs-back">
+                <i class="ri-arrow-left-line"></i>
+                <span>Volver al arcade</span>
+            </a>
+        </div>
+        <div class="header__content" data-language-switch>
+            <a class="cs-header__label" href="#" title="Ir al comienzo">E-Cargo</a>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- ======================================================= -->
+        <!-- HERO                                                    -->
+        <!-- ======================================================= -->
+        <section class="cs-hero" id="intro" tabindex="-1">
+
+            <!-- Categorias -->
+            <div class="cs-hero__meta">
+                <div class="cs-hero__tags">
+                    <span class="cs-tag">Logística</span>
+                    <span class="cs-tag">Plataforma B2B</span>
+                    <span class="cs-tag">Sistema para varios perfiles</span>
+                </div>
+            </div>
+
+            <!-- Título principal -->
+            <h1 class="cs-hero__title">
+                <span class="cs-hero__title-line cs-hero__title-line--1">E-Cargo</span>
+                <span class="cs-hero__title-line cs-hero__title-line--2">Cómo facilitar la gestión de solicitudes de carga</span>
+            </h1>
+
+            <!-- Rol + año -->
+            <div class="cs-hero__info">
+                <div class="cs-hero__info-item">
+                    <span class="cs-hero__info-label">Rol</span>
+                    <span class="cs-hero__info-value">Diseñador UX/UI</span>
+                </div>
+                <div class="cs-hero__info-item">
+                    <span class="cs-hero__info-label">Año</span>
+                    <span class="cs-hero__info-value">2024</span>
+                </div>
+                <div class="cs-hero__info-item">
+                    <span class="cs-hero__info-label">Empresa</span>
+                    <span class="cs-hero__info-value">Consware</span>
+                </div>
+            </div>
+
+            <!-- Imagen hero -->
+            <figure class="cs-hero__cover">
+                <picture>
+                    <source srcset="../media/e-cargo__banner.webp" type="image/webp">
+                    <img
+                        src="../media/e-cargo__banner.jpg"
+                        alt="Pantallas de inicio, operaciones y métricas de E-Cargo"
+                        width="1600"
+                        height="900"
+                        loading="eager"
+                    >
+                </picture>
+            </figure>
+
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- Context                                                 -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-context" id="context" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Contexto</span>
+                    <span class="cs-section__number">01</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">El flujo de trabajo del generador de carga</h2>
+                    <p class="cs-lead">En Consware trabajé en una plataforma de carga para generadores de carga, transportistas y conductores en Colombia. Este caso se centra en el primer perfil.</p>
+                    <p>Mi trabajo consistió en convertir la creación de solicitudes en un flujo guiado y facilitar la consulta de los envíos y su estado. Trabajé con el cliente y los desarrolladores para integrar esos cambios en la plataforma existente.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- Problem                                                 -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-problem" id="problem" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Problema</span>
+                    <span class="cs-section__number">02</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">Los generadores de carga perdían el rastro de las solicitudes al cambiar de pantalla</h2>
+                    <p class="cs-lead">Crear una solicitud y consultar su estado formaban parte de la misma tarea, pero las pantallas ofrecían poca orientación y no daban prioridad a esas acciones.</p>
+
+                    <!-- Cita de usuario -->
+                    <blockquote class="cs-quote">
+                        <p>«Gestionar los envíos requiere demasiados pasos y es fácil perder de vista lo que está pasando».</p>
+                        <cite>— Usuario con perfil de generador de carga</cite>
+                    </blockquote>
+
+                    <!-- Puntos de dolor -->
+                    <div class="cs-pain-points">
+                        <div class="cs-pain-point">
+                            <span class="cs-pain-point__icon"><i class="ri-brain-line"></i></span>
+                            <h3>Sobrecarga de información</h3>
+                            <p>Los usuarios debían procesar mucha información sin prioridades claras.</p>
+                        </div>
+                        <div class="cs-pain-point">
+                            <span class="cs-pain-point__icon"><i class="ri-puzzle-line"></i></span>
+                            <h3>Flujos fragmentados</h3>
+                            <p>Las tareas se repartían entre varios pasos sin orientación clara.</p>
+                        </div>
+                        <div class="cs-pain-point">
+                            <span class="cs-pain-point__icon"><i class="ri-expand-horizontal-line"></i></span>
+                            <h3>Prioridades encontradas</h3>
+                            <p>Las expectativas del negocio, los límites técnicos y las necesidades de los usuarios entraban en conflicto.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- Process                                                 -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-process" id="process" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Proceso</span>
+                    <span class="cs-section__number">03</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">Revisar el flujo con el cliente y los desarrolladores</h2>
+                    <p>El proyecto avanzó mediante revisiones frecuentes con el cliente y el equipo técnico. Sus observaciones ayudaron a ajustar las decisiones de diseño a medida que cambiaban los requisitos.</p>
+
+                    <!-- Timeline -->
+                    <ol class="cs-timeline">
+                        <li class="cs-timeline__item">
+                            <div class="cs-timeline__marker"></div>
+                            <div class="cs-timeline__body">
+                                <h3>Alineación con el cliente</h3>
+                                <p>Sesiones frecuentes para validar los requisitos y las prioridades del negocio.</p>
+                            </div>
+                        </li>
+                        <li class="cs-timeline__item">
+                            <div class="cs-timeline__marker"></div>
+                            <div class="cs-timeline__body">
+                                <h3>Simplificación del flujo</h3>
+                                <p>Dividí los procesos logísticos en recorridos con pasos más claros.</p>
+                            </div>
+                        </li>
+                        <li class="cs-timeline__item">
+                            <div class="cs-timeline__marker"></div>
+                            <div class="cs-timeline__body">
+                                <h3>Desarrollo del sistema de diseño</h3>
+                                <p>Definí componentes y patrones reutilizables para mantener la coherencia del producto.</p>
+                            </div>
+                        </li>
+                        <li class="cs-timeline__item">
+                            <div class="cs-timeline__marker"></div>
+                            <div class="cs-timeline__body">
+                                <h3>Iteraciones de diseño</h3>
+                                <p>Ajusté las pantallas a partir del feedback del cliente y los cambios de alcance.</p>
+                            </div>
+                        </li>
+                        <li class="cs-timeline__item">
+                            <div class="cs-timeline__marker"></div>
+                            <div class="cs-timeline__body">
+                                <h3>Colaboración con desarrollo</h3>
+                                <p>Revisé la viabilidad de las propuestas con el equipo técnico.</p>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Imagen ancho completo -->
+        <figure class="cs-full-image">
+            <picture>
+                <source srcset="../media/e-cargo__01.webp" type="image/webp">
+                <img
+                    src="../media/e-cargo__01.jpg"
+                    alt="Wireframes y pantallas finales de inicio de sesión y usuarios de E-Cargo"
+                    width="1600"
+                    height="900"
+                    loading="lazy"
+                >
+            </picture>
+            <figcaption>Wireframes de Inicio y Usuarios</figcaption>
+        </figure>
+
+        <!-- ======================================================= -->
+        <!-- Design decisions                                        -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-decisions" id="decisions" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Decisiones de diseño</span>
+                    <span class="cs-section__number">04</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">Una solicitud guiada y un panel fácil de revisar</h2>
+                </div>
+
+            </div>
+
+            <!-- Grid decisions -->
+            <div class="cs-decisions-grid">
+
+                <article class="cs-decision">
+                    <div class="cs-decision__number">A</div>
+                    <h3 class="cs-decision__title">Flujos guiados</h3>
+                    <p class="cs-decision__body">Las tareas se dividieron en pasos guiados para presentar la información cuando el usuario la necesita.</p>
+                    <figure class="cs-decision__image">
+                        <picture>
+                            <source srcset="../media/e-cargo__02.webp" type="image/webp">
+                            <img src="../media/e-cargo__02.jpg" alt="Pantalla de seguimiento de una operación en E-Cargo" width="800" height="500" loading="lazy">
+                        </picture>
+                    </figure>
+                </article>
+
+                <article class="cs-decision">
+                    <div class="cs-decision__number">B</div>
+                    <h3 class="cs-decision__title">Jerarquía visual clara</h3>
+                    <p class="cs-decision__body">Crear una solicitud se convirtió en una acción destacada. El panel organiza la información operativa en secciones fáciles de revisar para que el usuario pueda identificar el estado de los envíos y priorizar tareas.</p>
+                    <figure class="cs-decision__image">
+                        <picture>
+                            <source srcset="../media/e-cargo__04.webp" type="image/webp">
+                            <img src="../media/e-cargo__04.jpg" alt="Pantalla de inicio de E-Cargo" width="800" height="500" loading="lazy">
+                        </picture>
+                    </figure>
+                </article>
+
+                <article class="cs-decision">
+                    <div class="cs-decision__number">C</div>
+                    <h3 class="cs-decision__title">Coherencia entre perfiles</h3>
+                    <p class="cs-decision__body">Un sistema de diseño compartido permitió reutilizar componentes y patrones en distintos roles de la plataforma.</p>
+                    <figure class="cs-decision__image">
+                        <picture>
+                            <source srcset="../media/e-cargo__03.webp" type="image/webp">
+                            <img src="../media/e-cargo__03.jpg" alt="Biblioteca de componentes de E-Cargo" width="800" height="500" loading="lazy">
+                        </picture>
+                    </figure>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- Results                                                 -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-results" id="results" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Resultados</span>
+                    <span class="cs-section__number">05</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">Lo que observó el equipo</h2>
+                    <p>Los equipos internos reportaron que era más fácil encontrar y priorizar tareas en el flujo del generador de carga. Sus comentarios apuntaron a una estructura más clara de las tareas.</p>
+
+                    <ul class="case-outcomes">
+                        <li>La creación de solicitudes sigue pasos guiados.</li>
+                        <li>El panel separa las nuevas solicitudes del estado de los envíos.</li>
+                        <li>Los componentes compartidos dan coherencia a las tareas repetidas.</li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- Reflection                                              -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-reflection" id="reflection" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Reflexión</span>
+                    <span class="cs-section__number">06</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">Validaría antes el flujo del generador de carga</h2>
+                    <p>En un proyecto similar, probaría con generadores de carga el recorrido desde la creación de una solicitud hasta la consulta de su estado, antes de refinar las pantallas. Así podría ver dónde empieza cada tarea y en qué pasos conviene dar más orientación.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- Navigation between projects                             -->
+        <!-- ======================================================= -->
+        <nav class="cs-nav" aria-label="Más proyectos">
+            <a href="project__uninorte-pages.html" title="Ir al proyecto anterior" class="cs-nav__prev">
+                <span class="cs-nav__direction"><i class="ri-arrow-left-line"></i> Anterior</span>
+                <span class="cs-nav__project-name">Programas Uninorte</span>
+            </a>
+            <a href="project__backoffice.html" title="Ir al proyecto siguiente" class="cs-nav__next">
+                <span class="cs-nav__direction">Siguiente <i class="ri-arrow-right-line"></i></span>
+                <span class="cs-nav__project-name">Backoffice 4.0</span>
+            </a>
+        </nav>
+
+    </main>
+
+    <!-- ======================================================= -->
+    <!-- Footer                                                  -->
+    <!-- ======================================================= -->
+    <footer class="footer">
+        <p>&copy; <span id="year"></span> Jaime Martin. Todos los derechos reservados.</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!--
+Descripcion: Este archivo contiene el codigo html del proyecto Uninorte Pages
+Estructura general:
+-Header
+-Hero
+-Context
+-Problem
+-Process
+-Design Decisions
+-Results
+-Reflection
+-Navigation between projects
+-Footer
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset='utf-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1'>
+    <title>Programas Uninorte · Project Arcade</title>
+
+    <!-- Links y JS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.min.css">
+    <link rel='stylesheet' href='../css/main.css'>
+    <script src="../js/main.js" defer></script>
+    <link rel="stylesheet" href="../css/arcade-case.css?v=work">
+    <script src="../js/arcade-case.js?v=es" defer></script>
+
+    <!-- Favicons -->
+    <link rel="icon" href="../media/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../media/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="../media/favicon.png">
+
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="Uninorte Web Pages — UX/UI Academic Platform Redesign | Jaime Martin" />
+    <meta name="description" content="Caso de estudio de Uninorte. Una estructura compartida para consultar y comparar programas académicos." />
+    <meta name="author" content="Jaime Martin" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jaimemartin-web.github.io/project-arcade/es/project__uninorte-pages.html" />
+    <meta property="og:title" content="Uninorte Web Pages — UX/UI Academic Platform Redesign | Jaime Martin" />
+    <meta property="og:description" content="Caso de estudio de Uninorte. Una estructura compartida para consultar y comparar programas académicos." />
+    <meta property="og:image" content="https://jaimemartin-web.github.io/project-arcade/media/og__uninorte.jpg" />
+
+    <!-- X (Twitter) -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://jaimemartin-web.github.io/project-arcade/es/project__uninorte-pages.html" />
+    <meta property="twitter:title" content="Uninorte Web Pages — UX/UI Academic Platform Redesign | Jaime Martin" />
+    <meta property="twitter:description" content="Caso de estudio de Uninorte. Una estructura compartida para consultar y comparar programas académicos." />
+    <meta property="twitter:image" content="https://jaimemartin-web.github.io/project-arcade/media/og__uninorte.jpg" />
+
+  <link rel="stylesheet" href="../css/language.css?v=es">
+  <script src="../js/language.js?v=es" defer></script>
+</head>
+<body class="case-study-page" data-record="uninorte">
+
+    <!-- ======================================================= -->
+    <!-- HEADER                                                  -->
+    <!-- ======================================================= -->
+    <header class="header header--scrolled" id="cs-header">
+        <div class="header__brand">
+            <a href="index.html?aim=uninorte#machine" title="Volver al arcade" class="cs-back">
+                <i class="ri-arrow-left-line"></i>
+                <span>Volver al arcade</span>
+            </a>
+        </div>
+        <div class="header__content" data-language-switch>
+            <a class="cs-header__label" href="#" title="Ir al comienzo">Programas Uninorte</a>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- ======================================================= -->
+        <!-- HERO                                                    -->
+        <!-- ======================================================= -->
+        <section class="cs-hero" id="intro" tabindex="-1">
+
+            <!-- Categorías -->
+            <div class="cs-hero__meta">
+                <div class="cs-hero__tags">
+                    <span class="cs-tag">Experiencia web</span>
+                    <span class="cs-tag">Plataforma académica</span>
+                    <span class="cs-tag">Rediseño</span>
+                </div>
+            </div>
+
+            <!-- Título principal -->
+            <h1 class="cs-hero__title">
+                <span class="cs-hero__title-line cs-hero__title-line--1">Programas Uninorte</span>
+                <span class="cs-hero__title-line cs-hero__title-line--2">Cómo ayudar a los estudiantes a comparar programas</span>
+            </h1>
+
+            <!-- Rol + año -->
+            <div class="cs-hero__info">
+                <div class="cs-hero__info-item">
+                    <span class="cs-hero__info-label">Rol</span>
+                    <span class="cs-hero__info-value">Diseñador UX/UI</span>
+                </div>
+                <div class="cs-hero__info-item">
+                    <span class="cs-hero__info-label">Año</span>
+                    <span class="cs-hero__info-value">2023</span>
+                </div>
+                <div class="cs-hero__info-item">
+                    <span class="cs-hero__info-label">Institución</span>
+                    <span class="cs-hero__info-value">Universidad del Norte</span>
+                </div>
+            </div>
+
+            <!-- Imagen hero -->
+            <figure class="cs-hero__cover">
+                <picture>
+                    <source srcset="../media/uninorte__banner.webp" type="image/webp">
+                    <img
+                        src="../media/uninorte__banner.jpg"
+                        alt="Páginas de programas de Uninorte en móvil y escritorio"
+                        loading="eager"
+                    >
+                </picture>
+            </figure>
+
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- CONTEXT                                                 -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-context" id="context" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Contexto</span>
+                    <span class="cs-section__number">01</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">Una misma estructura para distintos programas</h2>
+                    <p class="cs-lead">La Universidad del Norte creó sus páginas de programas académicos en Liferay. La información se organizaba de forma distinta en cada página, lo que dificultaba comparar opciones.</p>
+                    <p>Diseñé una estructura compartida para las páginas de pregrado y posgrado que respeta las restricciones de Liferay. Ubica los datos que los estudiantes buscan primero, como costos, plan de estudios, docentes y financiación, en lugares previsibles.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- PROBLEM                                                 -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-problem" id="problem" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Problema</span>
+                    <span class="cs-section__number">02</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">Un formulario largo aparecía antes de la información del programa</h2>
+                    <p class="cs-lead">La sección inicial pedía datos de contacto, mientras que los costos y otros detalles necesarios para comparar programas eran difíciles de encontrar.</p>
+
+                    <!-- Cita de usuario -->
+                    <blockquote class="cs-quote">
+                        <p>«Necesitábamos una forma más clara y coherente de presentar nuestros programas».</p>
+                        <cite>— Departamento de Comunicaciones</cite>
+                    </blockquote>
+
+                    <!-- Puntos de dolor -->
+                    <div class="cs-pain-points">
+                        <div class="cs-pain-point">
+                            <span class="cs-pain-point__icon"><i class="ri-file-list-3-line"></i></span>
+                            <h3>Sección inicial recargada</h3>
+                            <p>El usuario se encontraba con un formulario largo desde el primer momento.</p>
+                        </div>
+                        <div class="cs-pain-point">
+                            <span class="cs-pain-point__icon"><i class="ri-checkbox-multiple-line"></i></span>
+                            <h3>Demasiadas acciones principales</h3>
+                            <p>Varios botones competían por la atención y dificultaban saber cuál era el siguiente paso.</p>
+                        </div>
+                        <div class="cs-pain-point">
+                            <span class="cs-pain-point__icon"><i class="ri-eye-off-line"></i></span>
+                            <h3>Jerarquía de información débil</h3>
+                            <p>Datos clave como el costo del programa eran difíciles de encontrar.</p>
+                        </div>
+                        <div class="cs-pain-point">
+                            <span class="cs-pain-point__icon"><i class="ri-arrow-down-line"></i></span>
+                            <h3>Desplazamiento vertical excesivo</h3>
+                            <p>Los bloques extensos y las listas largas de profesores dificultaban revisar las páginas.</p>
+                        </div>
+                        <div class="cs-pain-point">
+                            <span class="cs-pain-point__icon"><i class="ri-shapes-line"></i></span>
+                            <h3>Inconsistencia visual</h3>
+                            <p>Los iconos y patrones de interfaz variaban entre páginas.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Imagen ancho completo -->
+        <figure class="cs-full-image">
+            <picture>
+                <source srcset="../media/uninorte__01.webp" type="image/webp">
+                <img
+                    src="../media/uninorte__01.jpg"
+                    alt="Pantallas de los programas de Uninorte antes del rediseño"
+                    width="1600"
+                    height="900"
+                    loading="lazy"
+                >
+            </picture>
+            <figcaption>Pantallas antes del rediseño</figcaption>
+        </figure>
+
+        <!-- ======================================================= -->
+        <!-- PROCESS                                                -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-process" id="process" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Proceso</span>
+                    <span class="cs-section__number">03</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">Organizar las páginas a partir de lo que buscan los estudiantes</h2>
+
+                    <!-- Timeline -->
+                    <ol class="cs-timeline">
+                        <li class="cs-timeline__item">
+                            <div class="cs-timeline__marker"></div>
+                            <div class="cs-timeline__body">
+                                <h3>Entender las prioridades</h3>
+                                <p>La investigación indicó que las personas buscaban principalmente costos, plan de estudios, docentes y financiación.</p>
+                            </div>
+                        </li>
+                        <li class="cs-timeline__item">
+                            <div class="cs-timeline__marker"></div>
+                            <div class="cs-timeline__body">
+                                <h3>Identificar los puntos de fricción</h3>
+                                <p>El análisis reveló problemas de jerarquía, navegación y desplazamiento excesivo.</p>
+                            </div>
+                        </li>
+                        <li class="cs-timeline__item">
+                            <div class="cs-timeline__marker"></div>
+                            <div class="cs-timeline__body">
+                                <h3>Crear una estructura reutilizable</h3>
+                                <p>Definí un diseño modular para unificar las páginas de los programas.</p>
+                            </div>
+                        </li>
+                        <li class="cs-timeline__item">
+                            <div class="cs-timeline__marker"></div>
+                            <div class="cs-timeline__body">
+                                <h3>Diseñar dentro de las restricciones</h3>
+                                <p>Adapté las soluciones a las limitaciones de Liferay.</p>
+                            </div>
+                        </li>
+                        <li class="cs-timeline__item">
+                            <div class="cs-timeline__marker"></div>
+                            <div class="cs-timeline__body">
+                                <h3>Iteración & validación</h3>
+                                <p>Las pruebas con usuarios compararon las páginas anteriores con el nuevo diseño.</p>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- ======================================================= -->
+        <!-- DESIGN DECISIONS                                        -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-decisions" id="decisions" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Decisiones de diseño</span>
+                    <span class="cs-section__number">04</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">La información del programa antes del formulario</h2>
+                </div>
+
+            </div>
+
+            <!-- Grid de decisions -->
+            <div class="cs-decisions-grid">
+
+                <article class="cs-decision">
+                    <div class="cs-decision__number">A</div>
+                    <h3 class="cs-decision__title">Simplificar la sección inicial</h3>
+                    <p class="cs-decision__body">El formulario largo pasó al final de la página. Al inicio quedó un enlace de contacto, de modo que el estudiante puede leer sobre el programa antes de dejar sus datos.</p>
+                    <figure class="cs-decision__image">
+                        <picture>
+                            <source srcset="../media/uninorte__02.webp" type="image/webp">
+                            <img src="../media/uninorte__02.jpg" alt="Sección inicial del programa con diseño simplificado y enlace de contacto" width="800" height="500" loading="lazy">
+                        </picture>
+                    </figure>
+                </article>
+
+                <article class="cs-decision">
+                    <div class="cs-decision__number">B</div>
+                    <h3 class="cs-decision__title">Reducir la carga de información</h3>
+                    <p class="cs-decision__body">Pasé varias acciones a un nivel secundario y mostré el costo al inicio para facilitar la comparación.</p>
+                    <figure class="cs-decision__image">
+                        <picture>
+                            <source srcset="../media/uninorte__03.webp" type="image/webp">
+                            <img src="../media/uninorte__03.jpg" alt="Descripción del programa organizada por secciones" width="800" height="500" loading="lazy">
+                        </picture>
+                    </figure>
+                </article>
+
+                <article class="cs-decision">
+                    <div class="cs-decision__number">C</div>
+                    <h3 class="cs-decision__title">Rediseñar la sección de docentes</h3>
+                    <p class="cs-decision__body">Sustituí la cuadrícula larga por un carrusel horizontal con reseñas breves y acceso a los perfiles completos.</p>
+                    <figure class="cs-decision__image">
+                        <picture>
+                            <source srcset="../media/uninorte__04.webp" type="image/webp">
+                            <img src="../media/uninorte__04.jpg" alt="Carrusel horizontal de docentes del programa" width="800" height="500" loading="lazy">
+                        </picture>
+                    </figure>
+                </article>
+
+                <article class="cs-decision">
+                    <div class="cs-decision__number">D</div>
+                    <h3 class="cs-decision__title">Organizar el plan de estudios</h3>
+                    <p class="cs-decision__body">El plan se reorganizó en tarjetas por semestre, con navegación horizontal y una opción de descarga.</p>
+                    <figure class="cs-decision__image">
+                        <picture>
+                            <source srcset="../media/uninorte__05.webp" type="image/webp">
+                            <img src="../media/uninorte__05.jpg" alt="Plan de estudios en tarjetas horizontales por semestre" width="800" height="500" loading="lazy">
+                        </picture>
+                    </figure>
+                </article>
+
+                <article class="cs-decision">
+                    <div class="cs-decision__number">E</div>
+                    <h3 class="cs-decision__title">Mejorar la navegación</h3>
+                    <p class="cs-decision__body">Una navegación por secciones permite saltar a la información clave de la página.</p>
+                    <figure class="cs-decision__image">
+                        <picture>
+                            <source srcset="../media/uninorte__06.webp" type="image/webp">
+                            <img src="../media/uninorte__06.jpg" alt="Encabezado con navegación por secciones y menú móvil" width="800" height="500" loading="lazy">
+                        </picture>
+                    </figure>
+                </article>
+
+                <article class="cs-decision">
+                    <div class="cs-decision__number">F</div>
+                    <h3 class="cs-decision__title">Diseñar primero para móvil</h3>
+                    <p class="cs-decision__body">La estructura y sus componentes se adaptan a distintos tamaños de pantalla para conservar el orden de la información.</p>
+                    <figure class="cs-decision__image">
+                        <picture>
+                            <source srcset="../media/uninorte__07.webp" type="image/webp">
+                            <img src="../media/uninorte__07.jpg" alt="Página del programa académico en distintos tamaños de pantalla móvil" width="800" height="500" loading="lazy">
+                        </picture>
+                    </figure>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- RESULTADOS                                              -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-results" id="results" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Resultados</span>
+                    <span class="cs-section__number">05</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">Qué permite consultar la nueva plantilla</h2>
+                    <p>En las pruebas con usuarios se comparó el rediseño con las páginas anteriores. Este caso muestra los cambios de la plantilla que ayudaron a localizar y comparar información.</p>
+
+                    <ul class="case-outcomes">
+                        <li>Los costos y la financiación tienen un lugar más fácil de encontrar.</li>
+                        <li>El plan de estudios y los docentes usan módulos reutilizables con un diseño consistente.</li>
+                        <li>El formulario de contacto aparece después de la información del programa.</li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- REFLECTION                                              -->
+        <!-- ======================================================= -->
+        <section class="cs-section cs-reflection" id="reflection" tabindex="-1">
+            <div class="cs-section__inner">
+
+                <div class="cs-section__label-col">
+                    <span class="cs-eyebrow">Reflexión</span>
+                    <span class="cs-section__number">06</span>
+                </div>
+
+                <div class="cs-section__content-col">
+                    <h2 class="cs-section__heading">Probaría la plantilla con más programas</h2>
+                    <p>Probaría la plantilla con estudiantes que comparan programas con distintos planes de estudios, opciones de financiación y equipos docentes. Así podría identificar qué módulos necesitan más flexibilidad sin dificultar la comparación.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- NAVIGATION BETWEEN PROJECTS                             -->
+        <!-- ======================================================= -->
+        <nav class="cs-nav" aria-label="Más proyectos">
+            <a href="project__backoffice.html" title="Ir al proyecto anterior" class="cs-nav__prev">
+                <span class="cs-nav__direction"><i class="ri-arrow-left-line"></i>Anterior</span>
+                <span class="cs-nav__project-name">Backoffice 4.0</span>
+            </a>
+            <a href="project__e-cargo.html" title="Ir al proyecto siguiente" class="cs-nav__next">
+                <span class="cs-nav__direction">Siguiente <i class="ri-arrow-right-line"></i></span>
+                <span class="cs-nav__project-name">E-Cargo</span>
+            </a>
+        </nav>
+
+    </main>
+
+    <!-- ======================================================= -->
+    <!-- Footer                                                  -->
+    <!-- ======================================================= -->
+    <footer class="footer">
+        <p>&copy; <span id="year"></span> Jaime Martin. Todos los derechos reservados.</p>
+    </footer>
+
+</body>
+</html>
