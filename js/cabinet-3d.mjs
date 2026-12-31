@@ -523,7 +523,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     const positions = compact ? {
       cargo:[.25,-2.86,1.90,1], backoffice:[.75,-2.8,1.90,1], uninorte:[.205,1.24,.60,.84],
       "gotham-prize":[.50,2.38,.44,.84], profile:[.795,1.24,.60,.84],
-      "volleyball-prize":[.53,-.43,1.62,.67], portal:[.50,-2.23,1.34,.79],
+      "volleyball-prize":[.65,-.43,1.62,.67], portal:[.50,-2.23,1.34,.79],
     } : {
       cargo:[.191,1.26,0,1.08], backoffice:[.394,1.05,0,1.07], uninorte:[.583,.48,0,1],
       "gotham-prize":[.298,-2.28,0,.82], profile:[.842,.88,0,1.01],

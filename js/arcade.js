@@ -532,7 +532,7 @@ if (motion.matches) {
   ready();
 } else {
   loadTimeout = setTimeout(() => ready(),20000);
-  import("./cabinet-3d.mjs?v=portal-layout").then(({createCabinet}) => createCabinet(chamber, prizes, {
+  import("./cabinet-3d.mjs?v=portal-final").then(({createCabinet}) => createCabinet(chamber, prizes, {
     replay:!resuming,
     lost() {
       preparedScene = undefined;
