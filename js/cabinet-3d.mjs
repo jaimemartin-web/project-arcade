@@ -533,8 +533,8 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
     }
     // Horizontal position, depth, compact support height and size multiplier.
     const positions = compact ? {
-      cargo:[.25,-2.86,1.90,1], backoffice:[.75,-2.8,1.90,1], uninorte:[.205,1.24,.60,.84],
-      "gotham-prize":[.50,2.38,.44,.84], profile:[.795,1.24,.60,.84],
+      cargo:[.50,2.38,.44,.94], backoffice:[.75,-2.8,1.90,1], uninorte:[.205,1.24,.60,.84],
+      "gotham-prize":[.25,-2.86,1.90,.82], profile:[.795,1.24,.60,.84],
       "volleyball-prize":[.65,-.43,1.62,.67], portal:[.50,-2.23,1.34,.79],
     } : {
       cargo:[.296,1.26,0,1.08], backoffice:[.501,1.05,0,1.07], uninorte:[.692,.48,0,1],
@@ -551,9 +551,10 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
       const size = isBall ? sizeMultiplier : baseSize*sizeMultiplier;
       return {link,depth,compactSupport,x,isBall,size};
     });
+    const landingPockets = compact ? placements.filter(prize => prize.link.id === "cargo") : placements;
     function addLooseBall(x,y,z,r) {
       // Keep the landing pockets clear while the surrounding bed settles.
-      if (!compact && placements.some(prize=>Math.hypot(prize.x-x,prize.depth-z)<prize.size*.47+r*.58)) return;
+      if (landingPockets.some(prize=>Math.hypot(prize.x-x,prize.depth-z)<prize.size*.47+r*.58)) return;
       addBall(x,y,z,r);
     }
     for (let row=0;row<rows;row++) {
@@ -618,7 +619,7 @@ export async function createCabinet(chamber, links, { lost, settled, replay = tr
         fallSpeed:0,anchorX:x,anchorZ:depth,seatedY,restRotation,lean};
     });
     prizesByBody = new Map(cubes.map(prize=>[prize.cubeBody,prize]));
-    if (compact) for(const [unit,z] of [[.40,-.34],[.64,-.24],[.51,2.64],[.50,3.42]]) {
+    if (compact) for(const [unit,z] of [[.40,-.34],[.64,-.24],[.31,2.64],[.69,3.42]]) {
       addBall(worldX(unit,z),.31,z,.36,0);
     }
     const toyLayout=compact ? [[.5,-.42,.50,.84]] : [[.5-.37*composition,2.36,.61,.57]];

@@ -293,11 +293,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--lavender);outline-o
   .topbar[data-menu-ready] .language-switch{justify-self:start;margin-inline:8px;font-size:.9rem}
   .topbar[data-menu-ready] .language-switch :is(a,span){min-width:44px}
   .prize{--size:clamp(68px,min(26cqw,16dvh),126px)}
-  .prize.cargo{--x:26%;bottom:36%}
+  .prize.cargo{--x:50%;bottom:17%}
   .prize.backoffice{--x:74%;bottom:37%}
   .prize.uninorte,.prize.gotham,.prize.profile{--size:clamp(61px,21cqw,96px)}
   .prize.uninorte{--x:18%;bottom:20%}
-  .prize.gotham{--x:50%;bottom:18%}
+  .prize.gotham{--x:26%;bottom:36%}
   .prize.profile{--x:82%;bottom:20%}
   .prize.volleyball{--x:65%;--size:clamp(35px,11cqw,54px);bottom:29%}
   .prize.portal{--x:50%;--size:clamp(55px,19cqw,91px);bottom:43%}
