@@ -20,6 +20,7 @@
 .about-records dt :is(span,time){color:var(--lavender);white-space:nowrap;font-size:.78rem}
 .about-contact{align-items:center}
 .about-contact .contact-links{margin:0;gap:5px 22px}
+.about-records .about-case-link{display:inline-flex;align-items:center;min-height:44px;color:var(--lavender);text-decoration:underline;text-underline-offset:4px}
 @media(max-width:600px){
   .about-section{grid-template-columns:1fr;gap:13px}
   .about-records dt{flex-wrap:wrap}

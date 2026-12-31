@@ -20,6 +20,16 @@
   --case-surface:#3b212b;--case-sheen:#762f42;--case-line:#c57e9275;
   --gray-100:#f1dce2;--gray-200:#e0bcc8;--gray-300:#9b7483;
 }
+.case-study-page[data-record="one-match"]{
+  --paper:#191526;--ink:#fbf7ff;--cartridge:#c6a8ff;--cartridge-deep:#e0d0ff;
+  --case-surface:#2b2240;--case-sheen:#584283;--case-line:#a78ad477;
+  --gray-100:#eee5fa;--gray-200:#d9c9ef;--gray-300:#9f8bb6;
+}
+.case-study-page[data-record="design-innovation"]{
+  --paper:#091c29;--ink:#f5f9fc;--cartridge:#ff90ad;--cartridge-deep:#ffc2d2;
+  --case-surface:#122d3b;--case-sheen:#215063;--case-line:#81adbf6b;
+  --gray-100:#e2eef5;--gray-200:#c4dce8;--gray-300:#7ea4b5;
+}
 .case-header{
   position:sticky;top:0;z-index:10;box-sizing:border-box;
   display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;
@@ -73,6 +83,26 @@
 }
 .case-study-page .cs-hero__cover picture{display:block;height:100%;width:100%}
 .case-study-page .cs-hero__cover img{height:100%;width:100%;object-fit:contain;view-transition-name:captured-project}
+.case-study-page .academic-hero .cs-hero__cover{aspect-ratio:auto}
+.case-study-page .academic-hero .cs-hero__cover img{height:auto;aspect-ratio:auto}
+.case-study-page .academic-hero .cs-hero__title-line--2{font-style:normal}
+.academic-story{max-width:1180px;margin-inline:auto}
+.academic-story .cs-section{padding-block:clamp(40px,6vw,78px)}
+.academic-story .cs-section__inner{margin-bottom:0}
+.academic-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,44px);margin:0}
+.academic-feature>div{display:grid;gap:12px;align-content:start}
+.academic-feature figure,.academic-screens figure{margin:0;min-width:0}
+.academic-feature img,.academic-screens img{display:block;width:100%;height:auto;border-radius:10px}
+.academic-feature figcaption,.academic-screens figcaption{margin-top:10px;color:var(--gray-100);font:500 .88rem/1.5 Geist,system-ui,sans-serif}
+.academic-screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:660px;margin:24px auto 0}
+.academic-story .academic-links{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px}
+.academic-links a,.case-related a{
+  display:inline-flex;align-items:center;min-height:44px;color:var(--cartridge-deep);font-weight:700;
+  text-decoration:underline;text-underline-offset:4px;
+}
+.academic-credits,.case-related p{color:var(--gray-100)}
+.case-related{margin:24px clamp(18px,6vw,64px);padding:18px 22px;border:1px solid var(--case-line);border-radius:10px;background:var(--case-surface)}
+.case-related a{font-size:1.05rem}
 @keyframes case-reveal{from{opacity:.76;transform:translateY(6px)}to{opacity:1;transform:none}}
 ::view-transition-group(captured-project){animation-duration:.40s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
 .case-study-page .cs-decision__body{font-weight:420}
@@ -139,6 +169,7 @@
   .case-study-page .cs-hero__cover{aspect-ratio:16/10}
 }
 @media(max-width:590px){
+  .academic-feature{grid-template-columns:minmax(0,1fr)}
   .case-header{grid-template-columns:minmax(0,1fr) auto}
   .case-header .cs-header__label{display:none}
   .case-study-page .cs-hero__title-line--1{font-size:clamp(2.9rem,12vw,4rem)}

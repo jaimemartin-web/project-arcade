@@ -12,8 +12,7 @@ const hint = cabinet.querySelector("#aim-instructions");
 const status = cabinet.querySelector("#machine-status");
 const contactDialog = document.querySelector(".contact-dialog");
 const gothamDialog = document.querySelector("#gotham");
-const volleyballDialog = document.querySelector("#volleyball");
-const panels = [contactDialog,gothamDialog,volleyballDialog];
+const panels = [contactDialog,gothamDialog];
 const entry = document.querySelector(".entry");
 const enter = entry.querySelector(".entry-button");
 const entryStatus = entry.querySelector(".entry-status");
@@ -413,6 +412,10 @@ function restoreAim() {
   else renderAim();
 }
 function openLinkedPanel() {
+  if (location.hash==="#volleyball") {
+    location.replace("project__one-match.html");
+    return;
+  }
   if (location.hash==="#about") {
     location.replace("about.html");
     return;
